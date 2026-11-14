@@ -27,8 +27,8 @@
 		"noPropertyAccessFromIndexSignature": false,
 		"rootDirs": ["src", "test"],
 		"paths": {
-			"@/*": ["./*"]
-		},
-		"baseUrl": "./src"
+		  "*": ["./src/*"],
+			"@/*": ["./src/*"]
+		}
 	}
 }
