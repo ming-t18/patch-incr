@@ -46,6 +46,39 @@ describe("map", () => {
 	});
 });
 
+describe("filter", () => {
+	describe("booleans", () => {
+		const arr = s.array(p.boolean());
+		describe("always false", () => {
+			testCasesIF(s.Arr.filter(arr)((_) => true));
+		});
+		describe("always true", () => {
+			testCasesIF(s.Arr.filter(arr)((_) => true));
+		});
+		describe("id", () => {
+			testCasesIF(s.Arr.filter(arr)((x) => x));
+		});
+		describe("not", () => {
+			testCasesIF(s.Arr.filter(arr)((x) => !x));
+		});
+	});
+	describe("pair", () => {
+		const arr = s.array(s.pair(p.integer(), p.string()));
+		describe("a + b.length is even", () => {
+			const func = s.Arr.filter(arr)((x) => (x[0] + x[1].length) % 2 === 0);
+			testCasesIF(func);
+		});
+		describe("a is even", () => {
+			const func = s.Arr.filter(arr)((x) => x[0] % 2 === 0);
+			testCasesIF(func);
+		});
+		describe("b.length is even", () => {
+			const func = s.Arr.filter(arr)((x) => x[1].length % 2 === 0);
+			testCasesIF(func);
+		});
+	});
+});
+
 describe("flatten", () => {
 	describe("of number", () => {
 		const arr = s.array(p.integer({ min: 0, max: 100 }));

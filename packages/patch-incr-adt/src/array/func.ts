@@ -1,8 +1,15 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: for indexing arrays */
 import { array as A, type AArray, array } from "@/array";
 import { type AAtomic, atomic } from "@/atomic";
-import { compose, compose1R, composeR } from "@/funcs/basic";
+import {
+	atomicFuncA,
+	compose,
+	compose1R,
+	composeR,
+	constant,
+} from "@/funcs/basic";
 import { composer } from "@/funcs/compose/chain";
+import { condA } from "@/funcs/condA";
 import { makeIF1, makeIFA, makeIFR, REEVAL } from "@/funcs/helpers";
 import { Pair } from "@/modules";
 import { type APair, pair } from "@/pair";
@@ -265,10 +272,6 @@ export class FArray<A extends $A> {
 		return this.flatMap1(func);
 	}
 
-	filter(_pred: (value: A) => boolean): IFR<AArray<A>, AArray<A>, ACsum> {
-		throw new Error("TODO");
-	}
-
 	distr<C extends $A>(c: C): IF1<APair<AArray<A>, C>, AArray<APair<A, C>>> {
 		const input = pair(this.array, c);
 		const pairInner = pair(this.inner, c);
@@ -395,10 +398,16 @@ export const flat = <A extends $A>(
 	return FArray.ofArray(input).flat();
 };
 
-export const filter =
-	<A extends $A>(input: AArray<A>) =>
-	(f: (value: A) => boolean): IFR<AArray<A>, AArray<A>, ACsum> => {
-		return FArray.ofArray(input).filter(f);
+/** Given predicate `f`, return `f(x) ? [x] : []`. Helper function for `filter`. */
+export const condSingleton =
+	<A extends $A>(input: A) =>
+	(f: (value: $T<A>) => boolean): IFA<A, AArray<A>> => {
+		const output = array(input);
+		return condA(
+			f,
+			atomicFuncA(input, output, (x) => [x]),
+			constant(input, output, []),
+		);
 	};
 
 export const map =
@@ -419,6 +428,12 @@ export const singleton = <A extends $A>(input: A): IFA<A, AArray<A>> => {
 		forward: (_x, dx) => SpliceTable.fromChange(0, dx),
 	});
 };
+
+export const filter =
+	<A extends $A>(input: AArray<A>) =>
+	(f: (value: $T<A>) => boolean): IF<AArray<A>, AArray<A>> => {
+		return flatMap<A>(input)<A>(condSingleton(input.inner)(f));
+	};
 
 export const distr = <A extends $A, C extends $A>(
 	input: AArray<A>,
