@@ -2,6 +2,8 @@ import type { DeriveRecordChangeNoReplace } from "@/record/types";
 import type { AnyTuple, KeyOfTuple } from "@/tuple/types";
 import type { $A, $D, $T, Apply, DRO } from "@/types/algebra";
 
+// Product
+
 export type DeriveProductShapedReplacements<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape = keyof Shape,
@@ -24,6 +26,11 @@ export type DeriveProductChange<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape = keyof Shape,
 > = DeriveProductShapedChange<Shape, Key> | DRO<Prod>;
+
+export type DeriveMappingShapedChange<Key, AValue extends $A> = ReadonlyMap<
+	Key,
+	AValue
+>;
 
 export type DeriveProductChangeTuple<Prod, Shape extends AnyTuple<$A>> =
 	| DeriveProductShapedChangeTuple<Shape>
@@ -102,3 +109,14 @@ export type DeriveProdChange<
 export type DeriveProdChangeTuple<Prod, Shape extends AnyTuple<$A>> =
 	| DeriveProductShapedChangeTuple<Shape>
 	| DRO<Prod>;
+
+// Mapping
+
+export type DeriveMappingValue<Key, AValue extends $A> = ReadonlyMap<
+	Key,
+	$T<AValue>
+>;
+
+export type DeriveMappingChange<M, Key, AValue extends $A> =
+	| ReadonlyMap<Key, $D<AValue>>
+	| DRO<M>;
