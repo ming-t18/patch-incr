@@ -25,7 +25,6 @@ export const join = <A extends $A>(
 	input: AOption<AOption<A>>,
 ): IFA<AOption<AOption<A>>, AOption<A>> => {
 	const output: AOption<A> = input.shape.some.inner;
-	const _a: A = output.shape.some.inner;
 	return makeIFA(input, output, {
 		evaluate: (x) => x?.value ?? null,
 		forward: (_x, dx) => dx.change,

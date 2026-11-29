@@ -7,7 +7,7 @@ export type OverwriteShape<
 	Key extends keyof Shape = keyof Shape,
 	Key1 extends keyof Shape & keyof Shape1 = keyof Shape & keyof Shape1,
 > = {
-	readonly [key in Key]: key extends keyof Shape1 ? Shape1[key] : Shape[key];
+	[key in Key]: key extends keyof Shape1 ? Shape1[key] : Shape[key];
 };
 
 export type DistrShape<
@@ -15,5 +15,14 @@ export type DistrShape<
 	T extends $A,
 	Key extends keyof Shape = keyof Shape,
 > = {
-	readonly [key in Key]: APair<Shape[key], T>;
+	[key in Key]: APair<Shape[key], T>;
+};
+
+export type AssignShape<
+	Shape,
+	KToAssign extends Key,
+	AToAssign,
+	Key extends keyof Shape = keyof Shape,
+> = {
+	[k in Key]: k extends KToAssign ? AToAssign : Shape[k];
 };

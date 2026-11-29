@@ -2,7 +2,13 @@ import { singleKey } from "@/map";
 import { isReplaceOnly } from "@/replaceOnly";
 import type { $A, $D, $T } from "@/types/algebra";
 import { union } from "@/union";
-import type { AEither, DeriveEitherShapedChange, Left, Right } from "./types";
+import type {
+	AEither,
+	DeriveEitherShapedChange,
+	EitherDisc,
+	Left,
+	Right,
+} from "./types";
 
 export * from "./compose";
 export * from "./func";
@@ -17,7 +23,7 @@ export const either = <L extends $A, R extends $A>(
 			left: singleKey("left", left),
 			right: singleKey("right", right),
 		},
-		(x) => ("left" in x ? "left" : "right"),
+		((x) => ("left" in x ? "left" : "right")) as EitherDisc<L, R>,
 	);
 
 export const getTypes = <L extends $A, R extends $A>(

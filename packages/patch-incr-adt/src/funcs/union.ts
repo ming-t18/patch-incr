@@ -16,6 +16,7 @@ import {
 	type DeriveUnionValue,
 	UnionCaseError,
 	type UnionChangeEntry,
+	type UnionDisc,
 } from "@/union";
 import { type AUnionOmit, type AUnionPick, omit } from "@/union/utils";
 import { makeIF1, makeIFA, ShapePartition } from "./helpers";
@@ -23,23 +24,27 @@ import { makeIF1, makeIFA, ShapePartition } from "./helpers";
 export class FUnion<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape = keyof Shape,
+	D extends UnionDisc<DeriveUnionValue<Shape, Key>, Key> = UnionDisc<
+		DeriveUnionValue<Shape, Key>,
+		Key
+	>,
 > {
-	constructor(readonly union: AUnion<Shape, Key>) {}
+	constructor(readonly union: AUnion<Shape, Key, D>) {}
 
 	/** Conditional branching: `x => funcs[getCase(x)](x)` */
 	introCond<A extends $A>(
 		getCase: (input: $T<A>) => Key,
 		funcs: { [key in Key]: IF1<A, Shape[key]> },
-	): IF1<A, AUnion<Shape, Key>> {
+	): IF1<A, AUnion<Shape, Key, D>> {
 		const input: A = funcs[this.union.keys[0] as Key].input;
 		type Out = DeriveUnionValue<Shape, Key>;
 		const evaluate = (x: $T<A>): Out => {
 			const disc = getCase(x);
 			return funcs[disc].evaluate(x);
 		};
-		return makeIF1<A, AUnion<Shape, Key>>(input, this.union, {
+		return makeIF1<A, AUnion<Shape, Key, D>>(input, this.union, {
 			evaluate,
-			forward: (x, dx, y): $D<AUnion<Shape, Key>> => {
+			forward: (x, dx, y): $D<AUnion<Shape, Key, D>> => {
 				const x1 = input.apply(x, dx);
 				const disc = getCase(x);
 				const disc1 = getCase(x1);
@@ -56,16 +61,16 @@ export class FUnion<
 	introCondA<A extends $A>(
 		getCase: (input: $T<A>) => Key,
 		funcs: { [key in Key]: IFA<A, Shape[key]> },
-	): IFA<A, AUnion<Shape, Key>> {
+	): IFA<A, AUnion<Shape, Key, D>> {
 		const input: A = funcs[this.union.keys[0] as Key].input;
 		type Out = DeriveUnionValue<Shape, Key>;
 		const evaluate = (x: $T<A>): Out => {
 			const disc = getCase(x);
 			return funcs[disc].evaluate(x);
 		};
-		return makeIFA<A, AUnion<Shape, Key>>(input, this.union, {
+		return makeIFA<A, AUnion<Shape, Key, D>>(input, this.union, {
 			evaluate,
-			forward: (x, dx): $D<AUnion<Shape, Key>> => {
+			forward: (x, dx): $D<AUnion<Shape, Key, D>> => {
 				const x1 = input.apply(x, dx);
 				const disc = getCase(x);
 				const disc1 = getCase(x1);
@@ -79,12 +84,12 @@ export class FUnion<
 	}
 
 	/** Create from a case: `x => x as Union`. Also the `review` for prisms. */
-	introCase<K extends Key>(disc: K): IFA<Shape[K], AUnion<Shape, Key>> {
+	introCase<K extends Key>(disc: K): IFA<Shape[K], AUnion<Shape, Key, D>> {
 		const input = this.union.shape[disc];
-		const evaluate: Evaluate<Shape[K], AUnion<Shape, Key>> = (x) => x;
-		return makeIFA<Shape[K], AUnion<Shape, Key>>(input, this.union, {
+		const evaluate: Evaluate<Shape[K], AUnion<Shape, Key, D>> = (x) => x;
+		return makeIFA<Shape[K], AUnion<Shape, Key, D>>(input, this.union, {
 			evaluate,
-			forward: (_x, dx: $D<Shape[K]>): $D<AUnion<Shape, Key>> => {
+			forward: (_x, dx: $D<Shape[K]>): $D<AUnion<Shape, Key, D>> => {
 				return {
 					// @ts-expect-error Type inference failed to derive internal changes
 					type: disc,
@@ -94,14 +99,14 @@ export class FUnion<
 		});
 	}
 
-	elimCase<K extends Key>(disc: K): IFA<AUnion<Shape, Key>, Shape[K]> {
+	elimCase<K extends Key>(disc: K): IFA<AUnion<Shape, Key, D>, Shape[K]> {
 		const output = this.union.shape[disc];
-		const evaluate: Evaluate<AUnion<Shape, Key>, Shape[K]> = (x) => {
+		const evaluate: Evaluate<AUnion<Shape, Key, D>, Shape[K]> = (x) => {
 			const disc1 = this.union.getDiscrimant(x);
 			if (disc1 !== disc) throw new UnionCaseError(disc, disc1);
 			return x as never;
 		};
-		return makeIFA<AUnion<Shape, Key>, Shape[K]>(this.union, output, {
+		return makeIFA<AUnion<Shape, Key, D>, Shape[K]>(this.union, output, {
 			evaluate,
 			forward: (_x, dx): $D<Shape[K]> => {
 				if (dx.type !== disc) throw new UnionCaseError(disc, dx.type);
@@ -110,7 +115,7 @@ export class FUnion<
 		});
 	}
 
-	isoCase<K extends Key>(disc: K): IIsoA<Shape[K], AUnion<Shape, Key>> {
+	isoCase<K extends Key>(disc: K): IIsoA<Shape[K], AUnion<Shape, Key, D>> {
 		return { fwd: this.introCase(disc), inv: this.elimCase(disc) };
 	}
 
@@ -118,7 +123,7 @@ export class FUnion<
 	elim<B extends $A>(
 		output: B,
 		funcs: { [key1 in Key]: IF1<Shape[key1], B> },
-	): IF1<AUnion<Shape, Key>, B> {
+	): IF1<AUnion<Shape, Key, D>, B> {
 		type Input = DeriveUnionValue<Shape, Key>;
 		const evaluate = (input: Input): $T<B> => {
 			const disc = this.union.getDiscrimant(input);
@@ -148,7 +153,7 @@ export class FUnion<
 	elimA<B extends $A>(
 		output: B,
 		funcs: { [key1 in Key]: IFA<Shape[key1], B> },
-	): IFA<AUnion<Shape, Key>, B> {
+	): IFA<AUnion<Shape, Key, D>, B> {
 		type Input = DeriveUnionValue<Shape, Key>;
 		const evaluate = (input: Input): $T<B> => {
 			const disc = this.union.getDiscrimant(input);
@@ -176,12 +181,12 @@ export class FUnion<
 	/** Splits up `r -> (r without k + r[k])` */
 	focus<K extends Key>(
 		key: K,
-	): IFA<AUnion<Shape, Key>, AEither<AUnionOmit<Shape, Key, K>, Shape[K]>> {
+	): IFA<AUnion<Shape, Key, D>, AEither<AUnionOmit<Shape, Key, K>, Shape[K]>> {
 		const { shape, getDiscrimant } = this.union;
 		const omitted: AUnionOmit<Shape, Key, K> = omit(this.union, key) as never;
 		const output = either(omitted, shape[key] as Shape[K]);
 		const evaluate: Evaluate<
-			AUnion<Shape, Key>,
+			AUnion<Shape, Key, D>,
 			AEither<AUnionOmit<Shape, Key, K>, Shape[K]>
 		> = (x) => (getDiscrimant(x) === key ? { left: x } : { right: x });
 		return makeIFA(this.union, output, {
@@ -206,13 +211,13 @@ export class FUnion<
 	/** Inverse of focus, `r -> (r without k + r[k])` */
 	unfocus<K extends Key>(
 		key: K,
-	): IFA<AEither<AUnionOmit<Shape, Key, K>, Shape[K]>, AUnion<Shape, Key>> {
+	): IFA<AEither<AUnionOmit<Shape, Key, K>, Shape[K]>, AUnion<Shape, Key, D>> {
 		const { shape } = this.union;
 		const omitted: AUnionOmit<Shape, Key, K> = omit(this.union, key) as never;
 		const input = either(omitted, shape[key] as Shape[K]);
 		const evaluate: Evaluate<
 			AEither<AUnionOmit<Shape, Key, K>, Shape[K]>,
-			AUnion<Shape, Key>
+			AUnion<Shape, Key, D>
 		> = (e) => (isLeft(e) ? { left: e } : { right: e });
 		return makeIFA(input, this.union, {
 			evaluate,
@@ -244,7 +249,7 @@ export class FUnion<
 	>(
 		aPart: APart,
 	): IFA<
-		AUnion<Shape, Key>,
+		AUnion<Shape, Key, D>,
 		AEither<AUnionPick<Shape, Key, K>, AUnionOmit<Shape, Key, K>>
 	> {
 		const { shape, getDiscrimant } = this.union;
@@ -253,7 +258,9 @@ export class FUnion<
 			aPart,
 			omit(this.union, part.toPick),
 		) as never as AEither<AUnionPick<Shape, Key, K>, AUnionOmit<Shape, Key, K>>;
-		const evaluate: Evaluate<AUnion<Shape, Key>, typeof output> = (input) => {
+		const evaluate: Evaluate<AUnion<Shape, Key, D>, typeof output> = (
+			input,
+		) => {
 			const disc = getDiscrimant(input);
 			if (part.isPicked(disc)) {
 				return { left: input };
@@ -301,11 +308,11 @@ export class FUnion<
 		K extends Key,
 	>(
 		aPart: APicked,
-	): IFA<AEither<APicked, AUnionOmit<Shape, Key, K>>, AUnion<Shape, Key>> {
+	): IFA<AEither<APicked, AUnionOmit<Shape, Key, K>>, AUnion<Shape, Key, D>> {
 		const { shape } = this.union;
 		const part = new ShapePartition<Shape, Key, K>(shape, aPart.shape);
 		const input = either(aPart, omit(this.union, part.toPick));
-		const evaluate: Evaluate<typeof input, AUnion<Shape, Key>> = (x) => {
+		const evaluate: Evaluate<typeof input, AUnion<Shape, Key, D>> = (x) => {
 			return "left" in x ? x.left : x.right;
 		};
 		return makeIFA(input, this.union, {

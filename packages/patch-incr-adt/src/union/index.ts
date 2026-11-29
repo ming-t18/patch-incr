@@ -29,6 +29,14 @@ export class UnionCaseError extends ApplyError {
 
 export type * from "./types";
 
+/** The `getDiscrimant` function of a union type. */
+export type UnionDisc<in V, out Key> = (value: V) => Key;
+
+export type DeriveUnionDisc<
+	Shape extends Record<Key, $A>,
+	Key extends keyof Shape = keyof Shape,
+> = UnionDisc<DeriveUnionValue<Shape, Key>, Key>;
+
 /**
  * Represents an untagged union of `T1 | T2 | ...`.
  *
@@ -37,10 +45,25 @@ export type * from "./types";
  *
  * The change-type of an `AUnion` is
  * `DRO<...> | { type: key1, change: DT1 } | { type: key2, change: DT2 } | ...`.
+ *
+ * ## Important notes on the discrimant function
+ * The discrimant function is in a separate and optional type parameter `D`.
+ * There can be multiple discrimant functions for a given `Map, Key` combination.
+ * For example, a discrimant function `(number) -> 'left' | 'right'` can put even
+ * numbers to `'left'` and odd numbers to `'right'`, or any other ways of
+ * partitioning numbers into two groups.
+ *
+ * In functions involving `AUnion`, it is recommended to take the type parameter `D`
+ * into account while consuming and producing union types to indicate if the discrimant
+ * is re-used or if a new discrimant function is created.
  */
 export class AUnion<
 	Map extends Record<Key, $A>,
 	Key extends keyof Map = keyof Map,
+	D extends UnionDisc<DeriveUnionValue<Map, Key>, Key> = UnionDisc<
+		DeriveUnionValue<Map, Key>,
+		Key
+	>,
 > extends BaseApplyClass<
 	DeriveUnionValue<Map, Key>,
 	DeriveUnionChange<Map, Key>,
@@ -57,7 +80,7 @@ export class AUnion<
 
 	constructor(
 		readonly shape: Map,
-		readonly getDiscrimant: (value: DeriveUnionValue<Map, Key>) => Key,
+		readonly getDiscrimant: D,
 		readonly keys: Key[] = Object.keys(shape) as never[],
 	) {
 		super(null);
@@ -214,9 +237,10 @@ export class AUnion<
 }
 
 export const union = <
-	Map extends Record<Key, $A>,
-	Key extends keyof Map = keyof Map,
+	Shape extends Record<Key, $A>,
+	Key extends keyof Shape = keyof Shape,
+	D extends DeriveUnionDisc<Shape, Key> = DeriveUnionDisc<Shape, Key>,
 >(
-	map: Map,
-	getDiscrimant: (value: DeriveUnionValue<Map, Key>) => Key,
-) => new AUnion(map, getDiscrimant);
+	map: Shape,
+	getDiscrimant: D,
+): AUnion<Shape, Key, D> => new AUnion(map, getDiscrimant);

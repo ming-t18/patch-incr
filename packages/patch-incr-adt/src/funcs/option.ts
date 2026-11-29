@@ -2,8 +2,12 @@ import { Option } from "@/modules";
 import { type AOption, option } from "@/option";
 import type { $A, $T } from "@/types";
 import type { IFA } from "@/types/func";
-import type { AUnion } from "@/union";
-import { type AUnionAssign, assign } from "@/union/utils";
+import type { AUnion, DeriveUnionDisc } from "@/union";
+import {
+	type AUnionAssign,
+	assign,
+	type DeriveUnionAssignDisc,
+} from "@/union/utils";
 import { makeIFA, REEVAL } from "./helpers";
 import { FUnion } from "./union";
 
@@ -11,13 +15,22 @@ declare module "./union" {
 	interface FUnion<
 		Shape extends Record<Key, $A>,
 		Key extends keyof Shape = keyof Shape,
+		D extends DeriveUnionDisc<Shape, Key> = DeriveUnionDisc<Shape, Key>,
 	> {
-		preview<K extends Key>(key: K): IFA<AUnion<Shape, Key>, AOption<Shape[K]>>;
-		mapKeyA<K extends Key, B extends $A>(
+		preview<K extends Key>(
+			key: K,
+		): IFA<AUnion<Shape, Key, D>, AOption<Shape[K]>>;
+		mapKeyA<
+			K extends Key,
+			B extends $A,
+			D1 extends (value: $T<AUnionAssign<Shape, K, B, Key, D>>) => Key = (
+				value: $T<AUnionAssign<Shape, K, B, Key, D>>,
+			) => Key,
+		>(
 			key: K,
 			func: IFA<Shape[K], B>,
-			newGetDiscrimant: (value: $T<AUnionAssign<Shape, K, B, Key>>) => Key,
-		): IFA<AUnion<Shape, Key>, AUnionAssign<Shape, K, B, Key>>;
+			newGetDiscrimant: D1,
+		): IFA<AUnion<Shape, Key, D>, AUnionAssign<Shape, K, B, Key, D1>>;
 	}
 }
 
@@ -43,24 +56,35 @@ FUnion.prototype.preview = function <
 	return this.elimA<AOption<Shape[K]>>(output, funcs);
 };
 
-// @ts-expect-error Can't be checked
 FUnion.prototype.mapKeyA = function <
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape,
 	K extends Key,
 	B extends $A,
+	D extends DeriveUnionDisc<Shape, Key>,
+	D1 extends DeriveUnionAssignDisc<Shape, K, B, Key> = DeriveUnionAssignDisc<
+		Shape,
+		K,
+		B,
+		Key
+	>,
 >(
-	this: FUnion<Shape, Key>,
+	this: FUnion<Shape, Key, D>,
 	key: K,
 	func: IFA<Shape[K], B>,
-	newGetDiscrimant: (value: $T<AUnionAssign<Shape, K, B, Key>>) => Key,
-): IFA<AUnion<Shape, Key>, AUnionAssign<Shape, K, B, Key>> {
+	newGetDiscrimant: D1,
+): IFA<AUnion<Shape, Key, D>, AUnionAssign<Shape, K, B, Key, D1>> {
 	const input = this.union;
-	const output = assign(input, key, func.output, newGetDiscrimant);
+	const output: AUnionAssign<Shape, K, B, Key, D1> = assign(
+		input,
+		key,
+		func.output,
+		newGetDiscrimant,
+	);
 	return makeIFA(input, output, {
-		evaluate: (x) => {
+		evaluate: (x): $T<typeof output> => {
 			if (input.getDiscrimant(x) === key) {
-				return func.evaluate(x);
+				return func.evaluate(x) satisfies $T<B>;
 			}
 			return x;
 		},

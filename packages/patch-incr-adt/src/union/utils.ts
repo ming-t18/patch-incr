@@ -1,27 +1,39 @@
-import type { $A, $T, OverwriteShape } from "@/types";
-import { type AUnion, union } from ".";
+import type { $A, $T, AssignShape, OverwriteShape } from "@/types";
+import { type AUnion, type DeriveUnionDisc, union } from ".";
 
 export type AUnionPick<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape = keyof Shape,
-	ToInclude extends Key = never,
-> = AUnion<Pick<Shape, ToInclude>, ToInclude>;
+	KeyToInclude extends Key = never,
+	D1 extends DeriveUnionDisc<Shape, KeyToInclude> = DeriveUnionDisc<
+		Shape,
+		KeyToInclude
+	>,
+> = AUnion<Pick<Shape, KeyToInclude>, KeyToInclude, D1>;
 
 export const pick = <
 	Map extends Record<Key, $A>,
 	Key extends keyof Map = keyof Map,
 	ToIncludeR extends Record<never, unknown> = Record<never, unknown>,
+	D1 extends DeriveUnionDisc<
+		Pick<Map, Key & keyof ToIncludeR>,
+		Key & keyof ToIncludeR
+	> = DeriveUnionDisc<
+		Pick<Map, Key & keyof ToIncludeR>,
+		Key & keyof ToIncludeR
+	>,
 >(
 	{ shape, getDiscrimant }: AUnion<Map, Key>,
 	toInclude: ToIncludeR,
-): AUnionPick<Map, Key, Key & keyof ToIncludeR> => {
+): AUnionPick<Map, Key, Key & keyof ToIncludeR, D1> => {
 	const keys: (Key & keyof ToIncludeR)[] = Object.keys(toInclude) as never[];
 	const shape1: Pick<Map, Key & keyof ToIncludeR> = {} as never;
 	for (const key of keys) {
 		shape1[key] = shape[key];
 	}
-	return union<typeof shape1, Key & keyof ToIncludeR>(
+	return union<typeof shape1, Key & keyof ToIncludeR, D1>(
 		shape1,
+		// Re-using discrimant works due to subsetting
 		getDiscrimant as never,
 	);
 };
@@ -29,15 +41,33 @@ export const pick = <
 export type AUnionOmit<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape = keyof Shape,
-	ToExclude extends Key = never,
-> = AUnion<Omit<Shape, ToExclude>, Exclude<Key, ToExclude>>;
+	KToExclude extends Key = never,
+> = AUnion<Omit<Shape, KToExclude>, Exclude<Key, KToExclude>>;
+
+export type DeriveUnionAssignDisc<
+	Shape extends Record<Key, $A>,
+	KToAssign extends Key,
+	AToAssign extends $A,
+	Key extends keyof Shape = keyof Shape,
+> = DeriveUnionDisc<
+	{
+		[k in Key]: k extends KToAssign ? AToAssign : Shape[k];
+	},
+	Key
+>;
 
 export type AUnionAssign<
 	Shape extends Record<Key, $A>,
-	K extends Key,
+	KToAssign extends Key,
 	Value extends $A,
 	Key extends keyof Shape = keyof Shape,
-> = AUnion<{ [k in Key]: k extends K ? Value : Shape[k] }, Key>;
+	D1 extends DeriveUnionAssignDisc<
+		Shape,
+		KToAssign,
+		Value,
+		Key
+	> = DeriveUnionAssignDisc<Shape, KToAssign, Value, Key>,
+> = AUnion<AssignShape<Shape, KToAssign, Value, Key>, Key, D1>;
 
 export const omit = <
 	Map extends Record<Key, $A>,
@@ -57,19 +87,18 @@ export const omit = <
 };
 
 export const merge = <
-	Map extends Record<Key, $A>,
-	Key extends keyof Map = keyof Map,
+	Shape extends Record<Key, $A>,
+	Key extends keyof Shape = keyof Shape,
 	Shape1 extends Record<string, $A> = Record<string, never>,
 >(
-	{ shape, getDiscrimant }: AUnion<Map, Key>,
+	{ shape, getDiscrimant }: AUnion<Shape, Key>,
 	shape1: Shape1,
-): AUnion<Map & Shape1, Key | keyof Shape1> => {
-	const shape2: Map & Shape1 = { ...shape } as never;
+): AUnion<Shape & Shape1, Key | keyof Shape1> => {
+	const shape2: Shape & Shape1 = { ...shape } as never;
 	for (const key of Object.keys(shape1)) {
 		// @ts-expect-error Can't be checked
 		shape2[key] = shape1[key];
 	}
-	// @ts-expect-error Can't be checked
 	return union(shape2, getDiscrimant);
 };
 
@@ -89,24 +118,32 @@ export const overwrite = <
 		// @ts-expect-error Can't be checked
 		shape2[key] = Object.hasOwn(shape1, key) ? shape1[key] : shape2[key];
 	}
-	// @ts-expect-error Can't be checked
 	return union(shape2, getDiscrimant);
 };
 
 export const assign = <
-	Map extends Record<Key, $A>,
-	K extends Key,
-	A extends $A,
-	Key extends keyof Map = keyof Map,
+	Shape extends Record<Key, $A>,
+	KToAssign extends Key,
+	AToAssign extends $A,
+	Key extends keyof Shape = keyof Shape,
+	D extends DeriveUnionDisc<Shape, Key> = DeriveUnionDisc<Shape, Key>,
+	D1 extends DeriveUnionAssignDisc<
+		Shape,
+		KToAssign,
+		AToAssign,
+		Key
+	> = DeriveUnionAssignDisc<Shape, KToAssign, AToAssign, Key>,
 >(
-	{ shape }: AUnion<Map, Key>,
-	k: K,
-	value: A,
-	newGetDiscrimant: (value: $T<AUnionAssign<Map, K, A, Key>>) => Key,
-): AUnionAssign<Map, K, A, Key> => {
-	const shape1: Map = { ...shape };
+	{ shape }: AUnion<Shape, Key, D>,
+	k: KToAssign,
+	value: AToAssign,
+	newGetDiscrimant: D1,
+): AUnionAssign<Shape, KToAssign, AToAssign, Key, D1> => {
+	// @ts-expect-error Need to overwrite a key
+	const shape1: { [k in Key]: k extends KToAssign ? AToAssign : Shape[k] } = {
+		...shape,
+	};
 	// @ts-expect-error Can't be checked
 	shape1[k] = value;
-	// @ts-expect-error Can't be checked
 	return union(shape1, newGetDiscrimant);
 };
