@@ -187,7 +187,8 @@ export class FuncMapOps<K, V>
 }
 
 /**
- *
+ * Base class for an instance of `Apply` for mapping-based types.
+ * The value and change types can have different mapping representations of the same key type.
  */
 export abstract class BaseMapShaped<Mapping, DMapping, Key, AValue extends $A>
 	extends BaseApplyClass<Mapping, DMapping | DRO<Mapping>, null>
