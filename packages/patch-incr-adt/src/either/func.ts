@@ -1,3 +1,4 @@
+import type { APair } from "pair";
 import { composeA, composeA1, composeWithIsoA, FUnion } from "@/funcs";
 import { makeIFA, REEVAL } from "@/funcs/helpers";
 import { FMapValue } from "@/funcs/map";
@@ -213,6 +214,14 @@ export const assocRL = <A extends $A, B extends $A, C extends $A>(
 			return REEVAL;
 		},
 	});
+};
+
+export const distrEither = <A extends $A, B extends $A, C extends $A>(
+	a: A,
+	b: B,
+	c: C,
+): IIsoA<APair<AEither<A, B>, C>, AEither<APair<A, C>, APair<B, C>>> => {
+	throw new Error("TODO: distrEither");
 };
 
 export const assoc = <A extends $A, B extends $A, C extends $A>(

@@ -8,7 +8,7 @@ import type { AUnit, AZero } from "@/unit";
 import { type APair, flip, pair } from "./pair";
 
 export { first, firstSecond, second } from "./firstSecond";
-export { fork } from "./fork";
+export { fork, fork1, forkA } from "./fork";
 export { type APair, type DPair, flip, type Pair, pair } from "./pair";
 
 // Introduction rules
@@ -290,6 +290,28 @@ export const undistrSnd = <A extends $A, B extends $A, C extends $A>(
 		forward: (_p, [da, dbc]) => {
 			const [db, dc] = pbc.project(null, dbc);
 			return [a.isEmpty(da) && b.isEmpty(db) ? null : [da, db], dc];
+		},
+	});
+};
+
+export const abc_acb = <A extends $A, B extends $A, C extends $A>(
+	input: APair<APair<A, B>, C>,
+): IFA<APair<APair<A, B>, C>, APair<A, APair<C, B>>> => {
+	const {
+		shape: [
+			{
+				shape: [a, b],
+			},
+			c,
+		],
+	} = input;
+	const pab = pair(a, b);
+	const pcb = pair(c, b);
+	return makeIFA(input, pair(a, pcb), {
+		evaluate: ([[a, b], c]) => [a, [c, b]],
+		forward: (_p, [dab, dc]) => {
+			const [da, db] = pab.project(null, dab);
+			return [da, c.isEmpty(dc) && b.isEmpty(db) ? null : [dc, db]];
 		},
 	});
 };
