@@ -1,4 +1,4 @@
-import type { $A, $T, AssignShape, OverwriteShape } from "@/types";
+import type { $A, AssignShape, OverwriteShape } from "@/types";
 import { type AUnion, type DeriveUnionDisc, union } from ".";
 
 export type AUnionPick<

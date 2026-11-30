@@ -158,7 +158,7 @@ export const evalCurryA = <A extends $A, B extends $A, C extends $A = $A>(
 	ct: ACurry<A, B, IFA<A, B>, C, IFA<APair<A, C>, B>>,
 	a: A,
 ): IFA<APair<ACurry<A, B, IFA<A, B>, C, IFA<APair<A, C>, B>>, A>, B> => {
-	const f = getTypes(ct)[0];
+	const _f = getTypes(ct)[0];
 	const [f1, c] = getTypes(ct)[1].shape;
 	const d = distrEither(...getTypes(ct), a).fwd;
 	const fe = new FEither(d.output);

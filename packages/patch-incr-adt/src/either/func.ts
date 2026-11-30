@@ -217,9 +217,9 @@ export const assocRL = <A extends $A, B extends $A, C extends $A>(
 };
 
 export const distrEither = <A extends $A, B extends $A, C extends $A>(
-	a: A,
-	b: B,
-	c: C,
+	_a: A,
+	_b: B,
+	_c: C,
 ): IIsoA<APair<AEither<A, B>, C>, AEither<APair<A, C>, APair<B, C>>> => {
 	throw new Error("TODO: distrEither");
 };
