@@ -1,3 +1,4 @@
+import type { IIsoA } from "types/func/iso";
 import type { APair } from "@/pair";
 import { pair } from "@/pair";
 import type { $A, $AUnknown, $D } from "@/types";
@@ -91,6 +92,26 @@ export const compose1A = <A extends $A, B extends $A, C extends $A>(
 			const dy: $D<B> = f1.forward(x, dx, y);
 			const dc: $D<C> = f2.forward(y, dy);
 			return output.trim([dc, dy]);
+		},
+	};
+};
+export const compose1IA = <A extends $A, B extends $A, C extends $A>(
+	f1: IF1<A, B>,
+	f2: IIsoA<B, C>,
+): IF1<A, C> => {
+	return {
+		kind: IFKind.IF1,
+		input: f1.input,
+		output: f2.fwd.output,
+		evaluate: (x) => {
+			const y = f1.evaluate(x);
+			return f2.fwd.evaluate(y);
+		},
+		forward: (x, dx, z) => {
+			const y = f2.inv.evaluate(z);
+			const dy: $D<B> = f1.forward(x, dx, y);
+			const dc: $D<C> = f2.fwd.forward(y, dy);
+			return dc;
 		},
 	};
 };

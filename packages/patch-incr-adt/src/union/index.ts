@@ -27,6 +27,7 @@ export class UnionCaseError extends ApplyError {
 	}
 }
 
+export type * from "./tagged";
 export type * from "./types";
 
 /** The `getDiscrimant` function of a union type. */

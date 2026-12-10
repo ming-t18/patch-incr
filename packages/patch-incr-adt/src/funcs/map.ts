@@ -1,4 +1,5 @@
 import type { AMapValue } from "@/map";
+import type { AForwarding } from "@/map/forward";
 import type { $A } from "@/types";
 import { type IFA, IFKind } from "@/types/func";
 import type { IIsoA } from "@/types/func/iso";
@@ -27,6 +28,34 @@ export class FMapValue<A extends $A, T> {
 	}
 
 	iso(): IIsoA<A, AMapValue<A, T>> {
+		return { fwd: this.intro(), inv: this.elim() };
+	}
+}
+
+export class FForwarding<AF extends AForwarding<AInner>, AInner extends $A> {
+	constructor(readonly map: AF) {}
+
+	intro(): IFA<AInner, AF> {
+		return {
+			kind: IFKind.IFA,
+			input: this.map._underlying,
+			output: this.map,
+			evaluate: (x) => x,
+			forward: (_x, dx) => dx,
+		};
+	}
+
+	elim(): IFA<AF, AInner> {
+		return {
+			kind: IFKind.IFA,
+			input: this.map,
+			output: this.map._underlying,
+			evaluate: (x) => x,
+			forward: (_x, dx) => dx,
+		};
+	}
+
+	iso(): IIsoA<AInner, AF> {
 		return { fwd: this.intro(), inv: this.elim() };
 	}
 }

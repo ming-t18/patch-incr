@@ -52,8 +52,14 @@ export type OmitRecursive<T extends {}> = {
 	[k in keyof T]: T[k] extends RecBrand ? never : T[k];
 };
 
-declare module "@/constant" {
+declare module "@/types/algebra" {
 	// The `interface` keyword augments the `class`
+	export interface Apply<T, DT> {
+		getArbApply?: (() => ArbApply<this>) | undefined;
+	}
+}
+
+declare module "@/constant" {
 	export interface AConstant<T, D> {
 		getArbApply: () => ArbApply<this>;
 	}
@@ -167,6 +173,13 @@ declare module "@/map" {
 	> {
 		getArbApply: A extends HasArbApply<T0, DT0> | RecBrand
 			? () => ArbApply<this>
+			: undefined;
+	}
+}
+declare module "@/map/forward" {
+	export interface AForwarding<AInner extends $A> {
+		getArbApply: AInner extends AnyHasArbApply | RecBrand
+			? () => ArbApply<AInner>
 			: undefined;
 	}
 }

@@ -1,7 +1,13 @@
 import type { APair } from "pair";
-import { composeA, composeA1, composeWithIsoA, FUnion } from "@/funcs";
+import {
+	compose1IA,
+	composeA,
+	composeA1,
+	composeWithIsoA,
+	FUnion,
+} from "@/funcs";
 import { makeIFA, REEVAL } from "@/funcs/helpers";
-import { FMapValue } from "@/funcs/map";
+import { FForwarding, FMapValue } from "@/funcs/map";
 import { Option } from "@/modules";
 import type { AOption } from "@/option";
 import type { $A, $T } from "@/types";
@@ -16,9 +22,12 @@ export * from "./choice";
 export class FEither<A extends $A, B extends $A> {
 	constructor(
 		readonly either: AEither<A, B>,
-		readonly fUnion = new FUnion(either),
-		readonly fLeft = new FMapValue(either.shape.left),
-		readonly fRight = new FMapValue(either.shape.right),
+		readonly fUnion = new FUnion(either.union),
+		readonly fLeft = new FMapValue(either.union.shape.left),
+		readonly fRight = new FMapValue(either.union.shape.right),
+		readonly fF = new FForwarding<AEither<A, B>, AEither<A, B>["union"]>(
+			either,
+		),
 	) {}
 
 	introCond<C extends $A>(
@@ -27,37 +36,49 @@ export class FEither<A extends $A, B extends $A> {
 	): IF1<C, AEither<A, B>> {
 		const left = composeWithIsoA(funcs.left, this.fLeft.iso());
 		const right = composeWithIsoA(funcs.right, this.fRight.iso());
-		return this.fUnion.introCond((x) => (isRight(x) ? "right" : "left"), {
-			left,
-			right,
-		});
+		return compose1IA(
+			this.fUnion.introCond((x) => (isRight(x) ? "right" : "left"), {
+				left,
+				right,
+			}),
+			this.fF.iso(),
+		);
 	}
 
 	introCondA<C extends $A>(
 		isRight: (input: $T<C>) => boolean,
 		funcs: { left: IFA<C, A>; right: IFA<C, B> },
 	): IFA<C, AEither<A, B>> {
-		return this.fUnion.introCondA((x) => (isRight(x) ? "right" : "left"), {
-			left: composeA(funcs.left, this.fLeft.intro()),
-			right: composeA(funcs.right, this.fRight.intro()),
-		});
+		return composeA(
+			this.fUnion.introCondA((x) => (isRight(x) ? "right" : "left"), {
+				left: composeA(funcs.left, this.fLeft.intro()),
+				right: composeA(funcs.right, this.fRight.intro()),
+			}),
+			this.fF.intro(),
+		);
 	}
 
 	elim<C extends $A>(left: IF1<A, C>, right: IF1<B, C>): IF1<AEither<A, B>, C> {
-		return this.fUnion.elim(left.output, {
-			left: composeA1(this.fLeft.elim(), left),
-			right: composeA1(this.fRight.elim(), right),
-		});
+		return composeA1(
+			this.fF.elim(),
+			this.fUnion.elim(left.output, {
+				left: composeA1(this.fLeft.elim(), left),
+				right: composeA1(this.fRight.elim(), right),
+			}),
+		);
 	}
 
 	elimA<C extends $A>(
 		left: IFA<A, C>,
 		right: IFA<B, C>,
 	): IFA<AEither<A, B>, C> {
-		return this.fUnion.elimA(left.output, {
-			left: composeA(this.fLeft.elim(), left),
-			right: composeA(this.fRight.elim(), right),
-		});
+		return composeA(
+			this.fF.elim(),
+			this.fUnion.elimA(left.output, {
+				left: composeA(this.fLeft.elim(), left),
+				right: composeA(this.fRight.elim(), right),
+			}),
+		);
 	}
 }
 
@@ -65,7 +86,7 @@ export class FEither<A extends $A, B extends $A> {
 
 export const flip = <A extends $A, B extends $A>(
 	eab: AEither<A, B>,
-): AEither<B, A> => either(eab.shape.right.inner, eab.shape.left.inner);
+): AEither<B, A> => either(eab.shape.right, eab.shape.left);
 
 // Introduction rules
 
@@ -73,24 +94,38 @@ export const introLeft = <A extends $A, B extends $A>(
 	either: AEither<A, B>,
 ): IFA<A, AEither<A, B>> => {
 	const fe = new FEither(either);
-	return composeA(fe.fLeft.intro(), fe.fUnion.introCase("left"));
+	return composeA(
+		composeA(fe.fLeft.intro(), fe.fUnion.introCase("left")),
+		fe.fF.intro(),
+	);
 };
 
 export const introRight = <A extends $A, B extends $A>(
 	either: AEither<A, B>,
 ): IFA<B, AEither<A, B>> => {
 	const fe = new FEither(either);
-	return composeA(fe.fRight.intro(), fe.fUnion.introCase("right"));
+	return composeA(
+		composeA(fe.fRight.intro(), fe.fUnion.introCase("right")),
+		fe.fF.intro(),
+	);
 };
 
 export const comm = <A extends $A, B extends $A>(
 	either: AEither<A, B>,
 ): IFA<AEither<A, B>, AEither<B, A>> => {
-	return makeIFA(either, flip(either), {
-		evaluate: (e) => ("left" in e ? { right: e.left } : { left: e.right }),
-		forward: (_x, dx) =>
-			dx.type === "left" ? dRight(dx.change) : dLeft(dx.change),
-	});
+	const fE = new FEither(either);
+	const fE1 = new FEither(flip(either));
+	return composeA(
+		composeA(
+			fE.fF.elim(),
+			makeIFA(either.union, fE1.either.union, {
+				evaluate: (e) => ("left" in e ? { right: e.left } : { left: e.right }),
+				forward: (_x, dx) =>
+					dx.type === "left" ? dRight(dx.change) : dLeft(dx.change),
+			}),
+		),
+		fE1.fF.intro(),
+	);
 };
 
 export const commIso = <A extends $A, B extends $A>(

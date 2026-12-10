@@ -1,0 +1,49 @@
+import type { $A, $D, $T, Apply, ApplyStructure, ReplaceOnly } from "types";
+
+export class AForwarding<AInner extends $A>
+	implements Apply<$T<AInner>, $D<AInner>>
+{
+	declare readonly "~apply": {
+		readonly value: $T<AInner>;
+		readonly change: $D<AInner>;
+		readonly empty: $D<AInner>;
+		readonly replace: $D<AInner>;
+		readonly internal: $D<AInner>;
+	};
+	readonly #inner: AInner;
+	readonly structure: ApplyStructure;
+	readonly empty: $D<AInner>;
+	constructor(inner: AInner) {
+		this.#inner = inner;
+		this.structure = inner.structure;
+		this.empty = inner.empty;
+	}
+	get _underlying() {
+		return this.#inner;
+	}
+
+	apply(value: $T<AInner>, change: $D<AInner>): $T<AInner> {
+		return this.#inner.apply(value, change);
+	}
+	canApply(value: $T<AInner>, change: $D<AInner>): boolean {
+		return this.#inner.canApply(value, change);
+	}
+	trim(change: $D<AInner>): $D<AInner> {
+		return this.#inner.trim(change);
+	}
+	fromReplace(value: $T<AInner>): $D<AInner> {
+		return this.#inner.fromReplace(value);
+	}
+	isReplace(value: $D<AInner>): ReplaceOnly<$T<AInner>> | null {
+		return this.#inner.isReplace(value);
+	}
+	combine(a: $D<AInner>, b: $D<AInner>): $D<AInner> {
+		return this.#inner.combine(a, b);
+	}
+	canCombine(a: $D<AInner>, b: $D<AInner>): boolean {
+		return this.#inner.canCombine(a, b);
+	}
+	isEmpty(value: $D<AInner>): boolean {
+		return this.#inner.isEmpty(value);
+	}
+}

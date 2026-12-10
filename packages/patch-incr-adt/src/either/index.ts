@@ -1,14 +1,7 @@
-import { singleKey } from "@/map";
 import { isReplaceOnly } from "@/replaceOnly";
 import type { $A, $D, $T } from "@/types/algebra";
-import { union } from "@/union";
-import type {
-	AEither,
-	DeriveEitherShapedChange,
-	EitherDisc,
-	Left,
-	Right,
-} from "./types";
+import { taggedUnion } from "@/union/tagged";
+import type { AEither, DeriveEitherShapedChange, Left, Right } from "./types";
 
 export * from "./compose";
 export * from "./func";
@@ -17,18 +10,11 @@ export type * from "./types";
 export const either = <L extends $A, R extends $A>(
 	left: L,
 	right: R,
-): AEither<L, R> =>
-	union(
-		{
-			left: singleKey("left", left),
-			right: singleKey("right", right),
-		},
-		((x) => ("left" in x ? "left" : "right")) as EitherDisc<L, R>,
-	);
+): AEither<L, R> => taggedUnion({ left, right });
 
 export const getTypes = <L extends $A, R extends $A>(
 	input: AEither<L, R>,
-): [L, R] => [input.shape.left.inner, input.shape.right.inner];
+): [L, R] => [input.union.shape.left.inner, input.union.shape.right.inner];
 
 export function isLeft<L extends $A, R extends $A>(
 	x: $T<AEither<L, R>>,

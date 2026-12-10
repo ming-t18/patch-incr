@@ -8,6 +8,7 @@ import { AUnion } from "@/union";
 export type { Arbitrary as Arb } from "fast-check";
 
 import "./types";
+import { AForwarding } from "map/forward";
 import { AMapValue } from "@/map";
 import {
 	BaseProductShaped,
@@ -437,6 +438,13 @@ AMapValue.prototype.getArbApply = function <
 	DT0 = $D<AInner>,
 >(this: AMapValue<AInner, T, T0, DT0>) {
 	return new ArbMapValue<typeof this, AInner, T, T0, DT0>(this);
+};
+
+AForwarding.prototype.getArbApply = function <AInner extends AnyHasArbApply>(
+	this: AForwarding<AInner>,
+) {
+	// console.log("here", this._inner);
+	return this._underlying.getArbApply();
 };
 
 export class AAtomicWithGen<T> extends AAtomic<T> {
