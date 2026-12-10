@@ -135,10 +135,6 @@ export class FRecord<
 	Shape,
 	Key
 > {
-	constructor(record: ARecord<Shape, Key>) {
-		super(record);
-	}
-
 	/** Splits up `r -> [r[k], r without k]` */
 	focus<K extends Key>(
 		key: K,
@@ -178,9 +174,10 @@ export class FRecord<
 	unfocus<K extends Key>(
 		key: K,
 	): IFA<APair<Shape[K], AOmit<Shape, Key, K>>, ARecord<Shape, Key>> {
+		// @ts-expect-error TODO fix this type error
 		const input: APair<Shape[K], AOmit<Shape, Key, K>> = pair(
 			this.prod.shape[key],
-			omit(this.prod, key) as never,
+			omit(this.prod, key),
 		);
 		const evaluate: Evaluate<
 			APair<Shape[K], AOmit<Shape, Key, K>>,

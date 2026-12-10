@@ -22,6 +22,12 @@ const arrOfItem = s.array(item);
 
 const tup1 = s.tuple([arrOfItem, item, p.bigInt()]);
 
+const either1 = s.either(p.integer(), p.boolean());
+
+const opt1 = s.optional(p.string());
+
+type _PathsE = $Paths<typeof either1>;
+
 type _Paths = $Paths<typeof tup1>;
 
 describe("$Get/$Keys", () => {
@@ -71,5 +77,17 @@ describe("$Get/$Keys", () => {
 			false satisfies s.$T<T1>,
 			"" satisfies s.$T<T2>,
 		];
+	});
+
+	test.skip("type checking, either", () => {
+		type L = $Get<$Get<typeof either1, "left">, KInner>;
+		type R = $Get<$Get<typeof either1, "right">, KInner>;
+		const _l: s.$T<L> = 1;
+		const _r: s.$T<R> = true;
+	});
+
+	test.skip("type checking, optional", () => {
+		type T = $Get<typeof opt1, KInner>;
+		const _t: s.$T<T> = "string";
 	});
 });
