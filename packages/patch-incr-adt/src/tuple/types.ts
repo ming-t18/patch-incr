@@ -11,8 +11,7 @@ export type DeriveTupleValue<Shape extends AnyTuple<$A>> = Shape extends []
 		: never;
 
 export type DeriveTupleChange<Shape extends AnyTuple<$A>> =
-	| DeriveProductShapedChangeTuple<Shape>
-	| DRO<DeriveTupleValue<Shape>>;
+	DeriveProductShapedChangeTuple<Shape> | DRO<DeriveTupleValue<Shape>>;
 
 export type TupleApply<Tup extends AnyTuple<$A>> = Apply<
 	DeriveTupleValue<Tup>,

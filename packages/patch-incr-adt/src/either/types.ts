@@ -18,7 +18,6 @@ export type AEither<L extends $A, R extends $A> = ATaggedUnion<
 >;
 
 export type DeriveEitherShapedChange<L extends $A, R extends $A> =
-	| UnionChangeEntry<"left", $D<L>>
-	| UnionChangeEntry<"right", $D<R>>;
+	UnionChangeEntry<"left", $D<L>> | UnionChangeEntry<"right", $D<R>>;
 
 export type DEither<A extends $A, B extends $A> = $D<AEither<A, B>>;

@@ -161,7 +161,7 @@ export const elimZeroLeft = <A extends $A>(
 			if (dxm === null || "left" in dxm) {
 				return REEVAL;
 			}
-			return dx.change;
+			return dxm.right;
 		},
 	});
 };

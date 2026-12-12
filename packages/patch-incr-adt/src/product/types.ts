@@ -33,8 +33,7 @@ export type DeriveMappingShapedChange<Key, AValue extends $A> = ReadonlyMap<
 >;
 
 export type DeriveProductChangeTuple<Prod, Shape extends AnyTuple<$A>> =
-	| DeriveProductShapedChangeTuple<Shape>
-	| DRO<Prod>;
+	DeriveProductShapedChangeTuple<Shape> | DRO<Prod>;
 
 export type ProductImpl<
 	Prod,
@@ -107,8 +106,7 @@ export type DeriveProdChange<
 > = DeriveRecordChangeNoReplace<Shape, Key> | DRO<Prod>;
 
 export type DeriveProdChangeTuple<Prod, Shape extends AnyTuple<$A>> =
-	| DeriveProductShapedChangeTuple<Shape>
-	| DRO<Prod>;
+	DeriveProductShapedChangeTuple<Shape> | DRO<Prod>;
 
 // Mapping
 
@@ -118,5 +116,4 @@ export type DeriveMappingValue<Key, AValue extends $A> = ReadonlyMap<
 >;
 
 export type DeriveMappingChange<M, Key, AValue extends $A> =
-	| ReadonlyMap<Key, $D<AValue>>
-	| DRO<M>;
+	ReadonlyMap<Key, $D<AValue>> | DRO<M>;

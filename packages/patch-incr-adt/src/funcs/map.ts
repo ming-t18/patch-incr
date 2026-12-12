@@ -35,6 +35,9 @@ export class FMapValue<A extends $A, T> {
 export class FForwarding<AF extends AForwarding<AInner>, AInner extends $A> {
 	constructor(readonly map: AF) {}
 
+	// TODO use type punning casting (a : $T<AF> and a : $T<AInner>) on functions
+	// TODO instead of intro/elim, we have compose(intro, ?) and compose(elim, ?), compose(I/E, ?, I/E) and so on
+
 	intro(): IFA<AInner, AF> {
 		return {
 			kind: IFKind.IFA,

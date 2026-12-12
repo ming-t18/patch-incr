@@ -78,9 +78,7 @@ export interface IFR<A extends $A, B extends $A, R extends $A>
  * composable `IF`s in general.
  */
 export type IF<A extends $A, B extends $A, R extends $A = $A> =
-	| IFA<A, B>
-	| IF1<A, B>
-	| IFR<A, B, R>;
+	IFA<A, B> | IF1<A, B> | IFR<A, B, R>;
 
 export type IFOutput<F extends IF<$A, $A>> =
 	F extends IFR<infer _A, infer B, infer _R> ? B : F["output"];

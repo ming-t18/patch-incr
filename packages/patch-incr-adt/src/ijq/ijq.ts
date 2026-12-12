@@ -15,8 +15,7 @@ export interface IjqMulti<Ctx extends $A, A extends $A, B extends $A> {
 }
 
 export type Ijq<Ctx extends $A, A extends $A, B extends $A> =
-	| IjqSingle<Ctx, A, B>
-	| IjqMulti<Ctx, A, B>;
+	IjqSingle<Ctx, A, B> | IjqMulti<Ctx, A, B>;
 
 export const arr = <Ctx extends $A, A extends $A, B extends $A>(
 	ctx: Ctx,

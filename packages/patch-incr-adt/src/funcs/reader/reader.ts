@@ -13,8 +13,7 @@ export interface IReaderUsesCtx<Ctx extends $A, A extends $A, B extends $A> {
 	func: IF<APair<A, Ctx>, B>;
 }
 export type IReader<Ctx extends $A, A extends $A, B extends $A> =
-	| IReaderLift<Ctx, A, B>
-	| IReaderUsesCtx<Ctx, A, B>;
+	IReaderLift<Ctx, A, B> | IReaderUsesCtx<Ctx, A, B>;
 
 export const getTypes = <Ctx extends $A, A extends $A, B extends $A>(
 	r: IReader<Ctx, A, B>,

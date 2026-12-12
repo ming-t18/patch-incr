@@ -28,8 +28,7 @@ type IReader<Ctx, A, B> = { lift: IF<A, B> } | { reads: IF<APair<A, Ctx>, B> };
 
 // Ijq (context passing + multiple outputs)
 type Ijq<Ctx, A, B> =
-	| { lift: IReader<Ctx, A, B> }
-	| { multi: IReader<Ctx, A, AArray<B>> };
+	{ lift: IReader<Ctx, A, B> } | { multi: IReader<Ctx, A, AArray<B>> };
 ```
 
 ## In Rust

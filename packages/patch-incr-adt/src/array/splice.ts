@@ -22,8 +22,7 @@ export interface ApplyEntry<DT> {
 
 export type SpliceTableEntry<T, DT> = SpliceEntry<T> | ApplyEntry<DT>;
 export type SpliceTableEntryNoJ<T, DT> =
-	| Omit<SpliceEntry<T>, "j">
-	| Omit<ApplyEntry<DT>, "j">;
+	Omit<SpliceEntry<T>, "j"> | Omit<ApplyEntry<DT>, "j">;
 
 export type SpliceEntries<T, DT> = readonly SpliceTableEntry<T, DT>[];
 export type SpliceEntriesMutable<T, DT> = SpliceTableEntry<T, DT>[];

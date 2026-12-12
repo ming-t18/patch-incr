@@ -40,8 +40,7 @@ export interface ArrayStackOp<T, DT> {
 export type ArrayStack<T> = readonly T[];
 
 export type DeriveArrayStackChange<T, DT> =
-	| ArrayStackOp<T, DT>
-	| DRO<readonly T[]>;
+	ArrayStackOp<T, DT> | DRO<readonly T[]>;
 
 export class AArrayStack<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>>
 	extends BaseApplyClass<
