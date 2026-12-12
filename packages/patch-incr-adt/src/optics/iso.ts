@@ -104,9 +104,7 @@ export const affineFromIso = <
 	): IReader<Ctx, S, T> => {
 		const ctx: Ctx = Reader.getTypes(func)[0];
 		return Reader.composer(Reader.lift(ctx)(iso.fwd))
-			.pipe((rap) =>
-				Reader.right(rap)(Reader.first(rap.shape.right.inner)(func)),
-			)
+			.pipe((rap) => Reader.right(rap)(Reader.first(rap.shape.right)(func)))
 			.pipe(Reader.lift(ctx)(iso.inv))
 			.build();
 	};
@@ -115,10 +113,7 @@ export const affineFromIso = <
 		getOpt: composer(iso.fwd)
 			.pipe((t) =>
 				// Required to preserve IFA subtype (left/right don't track subtypes correctly in sig)
-				Either.leftRightA(t)(
-					B.identity(t.shape.left.inner),
-					Pair.fst(t.shape.right.inner),
-				),
+				Either.leftRightA(t)(B.identity(t.shape.left), Pair.fst(t.shape.right)),
 			)
 			.pipe((t) => Either.rightToOption(t))
 			// TODO create Option.map helper

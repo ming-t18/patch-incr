@@ -26,8 +26,8 @@ export const trace = <A extends $A, B extends $A, C extends $A>(
 		}
 		return [state.left, iters] as [$T<B>, number];
 	};
-	const input = func.input.shape.left.inner;
-	const retType = func.output.shape.left.inner;
+	const input = func.input.shape.left;
+	const retType = func.output.shape.left;
 	return makeIFR(input, retType, atomic<number>(), {
 		evaluate,
 		forward: (x, dx, [_, itersLast]) => {
@@ -57,7 +57,7 @@ export const trace1 = <A extends $A, B extends $A, C extends $A>(
 	const rec = {
 		get func() {
 			if (!_cached) {
-				_cached = makeIFA(func.input, func.output.shape.left.inner, {
+				_cached = makeIFA(func.input, func.output.shape.left, {
 					evaluate: (x: $T<AEither<A, C>>): $T<B> => {
 						const y = func.evaluate(x);
 						return "left" in y ? y.left : rec.func.evaluate(y);

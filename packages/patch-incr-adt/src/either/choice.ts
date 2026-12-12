@@ -254,11 +254,11 @@ export const leftRight =
 export const left =
 	<A extends $A, B extends $A>(input: AEither<A, B>) =>
 	<A1 extends $A>(left: IF<A, A1>): IF<AEither<A, B>, AEither<A1, B>> => {
-		return leftRight(input)(left, identity(input.shape.right.inner));
+		return leftRight(input)(left, identity(input.shape.right));
 	};
 
 export const right =
 	<A extends $A, B extends $A>(input: AEither<A, B>) =>
 	<B1 extends $A>(right: IF<B, B1>): IF<AEither<A, B>, AEither<A, B1>> => {
-		return leftRight(input)(identity(input.shape.left.inner), right);
+		return leftRight(input)(identity(input.shape.left), right);
 	};

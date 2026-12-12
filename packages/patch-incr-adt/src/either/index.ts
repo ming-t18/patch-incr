@@ -14,7 +14,7 @@ export const either = <L extends $A, R extends $A>(
 
 export const getTypes = <L extends $A, R extends $A>(
 	input: AEither<L, R>,
-): [L, R] => [input.union.shape.left.inner, input.union.shape.right.inner];
+): [L, R] => [input.shape.left, input.shape.right];
 
 export function isLeft<L extends $A, R extends $A>(
 	x: $T<AEither<L, R>>,

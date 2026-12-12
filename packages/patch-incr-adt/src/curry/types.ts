@@ -59,7 +59,7 @@ export const getCurryCtx = <
 	FC extends IF<APair<A, C>, B> = IF<APair<A, C>, B>,
 >(
 	ct: ACurry<A, B, F, C, FC>,
-): C => ct.shape.right.inner.shape[1];
+): C => ct.shape.right.shape[1];
 
 /**
  * Given an `IF<A, B>`, creates a constant function (`IFA`) returning its
