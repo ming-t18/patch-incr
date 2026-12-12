@@ -49,7 +49,7 @@ export type ArbProdChangeFromRecordArb<
 };
 
 export type OmitRecursive<T extends {}> = {
-	[k in keyof T]: T[k] extends RecBrand ? never : T[k];
+	[k in keyof T]: [T[k]] extends [RecBrand] ? never : T[k];
 };
 
 declare module "@/types/algebra" {
