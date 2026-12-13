@@ -1,4 +1,5 @@
 import type { Arbitrary as Arb } from "fast-check";
+import type { NO_DERIVE, OmitRecursive, RecBrand } from "types/utils";
 import type { DeriveRecordValue } from "@/record/types";
 import type { AnyTuple, DeriveTupleValue } from "@/tuple";
 import type { $A, $D, $T, Apply } from "@/types/algebra";
@@ -21,15 +22,12 @@ export interface HasArbApply<T, DT> extends Apply<T, DT> {
 	getArbApply: () => ArbApply<this>;
 }
 
-export const RECURSIVE = Symbol("RECURSIVE");
-/** An `Apply` can extent `{ [RECURSIVE]?: true}` to avoid infinite recursion. */
-export type RECURSIVE = typeof RECURSIVE;
-
-/** Brand indicating an `Apply` is recursive and infinite recursion must be avoided for typeclass derivation. */
-export type RecBrand = { [RECURSIVE]?: true };
-
-// biome-ignore lint/complexity/noBannedTypes: {} is used for no fields
-export type RecBrandCond<T> = T extends RecBrand ? {} : { [RECURSIVE]?: true };
+export type {
+	OmitRecursive,
+	RECURSIVE,
+	RecBrand,
+	RecBrandCond,
+} from "@/types/utils";
 
 // biome-ignore lint/suspicious/noExplicitAny: intentional
 export type AnyHasArbApply = HasArbApply<any, any>;
@@ -46,10 +44,6 @@ export type ArbProdChangeFromRecordArb<
 	Key extends keyof Shape = keyof Shape,
 > = {
 	readonly [k in Key]: Arb<$D<Shape[k]>>;
-};
-
-export type OmitRecursive<T extends {}> = {
-	[k in keyof T]: [T[k]] extends [RecBrand] ? never : T[k];
 };
 
 declare module "@/types/algebra" {
@@ -75,7 +69,7 @@ declare module "@/atomic" {
 		readonly gen?: Arb<T> | null | undefined;
 		getArbApply: this extends HasAtomicGen<T>
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -102,11 +96,13 @@ declare module "@/product/object" {
 
 		getArbApply: OmitRecursive<Shape> extends Record<Key, AnyHasArbApply>
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
-export interface HasArbProductTuple<Shape extends AnyTuple<AnyHasArbApply>> {
+export interface HasArbProductTuple<
+	Shape extends AnyTuple<AnyHasArbApply> = AnyTuple<AnyHasArbApply>,
+> {
 	arbProductTuple: () => Arb<DeriveTupleValue<Shape>>;
 }
 
@@ -118,11 +114,11 @@ declare module "@/product/tuple" {
 		 */
 		arbProductTuple?:
 			| ((depth: number) => Arb<DeriveTupleValue<Shape>>)
-			| undefined;
+			| unknown;
 
 		getArbApply: OmitRecursive<Shape> extends AnyTuple<AnyHasArbApply>
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -133,7 +129,7 @@ declare module "@/record" {
 	> {
 		arbProductRecord: OmitRecursive<Map> extends Record<Key, AnyHasArbApply>
 			? (depth: number) => Arb<DeriveRecordValue<Map, Key>>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -141,7 +137,7 @@ declare module "@/tuple/tuple" {
 	export interface ATuple<Shape extends AnyTuple<$A>> {
 		arbProductTuple: Shape extends AnyTuple<AnyHasArbApply>
 			? () => Arb<DeriveTupleValue<Shape>>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -152,7 +148,7 @@ declare module "@/union" {
 	> {
 		getArbApply: OmitRecursive<Map> extends Record<Key, AnyHasArbApply>
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -160,7 +156,7 @@ declare module "@/optional" {
 	export interface AOptional<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
 		getArbApply: A extends HasArbApply<T, DT> | RecBrand
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -173,14 +169,14 @@ declare module "@/map" {
 	> {
 		getArbApply: A extends HasArbApply<T0, DT0> | RecBrand
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 declare module "@/map/forward" {
 	export interface AForwarding<AInner extends $A> {
 		getArbApply: AInner extends AnyHasArbApply | RecBrand
 			? () => ArbApply<AInner>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
@@ -188,12 +184,12 @@ declare module "@/array" {
 	export interface AArray<A extends $A> {
 		getArbApply: A extends HasArbApply<$T<A>, $D<A>>
 			? () => ArbApply<this>
-			: undefined;
+			: NO_DERIVE;
 	}
 }
 
 declare module "@/array/stack" {
 	export interface AArrayStack<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
-		getArbApply: A extends AnyHasArbApply ? () => ArbApply<this> : undefined;
+		getArbApply: A extends AnyHasArbApply ? () => ArbApply<this> : NO_DERIVE;
 	}
 }

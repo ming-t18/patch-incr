@@ -56,8 +56,8 @@ export interface BaseApply<TypeTag extends string = string> {
 	$type: TypeTag;
 }
 
-/** A change-type applier. */
-export interface Apply<in out T, in out DT = DRO<T>> extends Change<T, DT> {
+export interface ApplyNoExts<in out T, in out DT = DRO<T>>
+	extends Change<T, DT> {
 	/**
 	 * Object containing the related types of this instance of `Apply`,
 	 * including the value and change types.
@@ -89,6 +89,12 @@ export interface Apply<in out T, in out DT = DRO<T>> extends Change<T, DT> {
 	 * determine if the entire change is effectively empty.
 	 */
 	readonly trim: (change: DT) => DT;
+}
+
+/** A change-type applier. Put interface augumentations into this type. */
+export interface Apply<in out T, in out DT = DRO<T>>
+	extends ApplyNoExts<T, DT> {
+	// intentionally empty.
 }
 
 /** An enum describing the structure of an `Apply` */
@@ -134,7 +140,7 @@ export abstract class BaseApplyClass<T, DT, DTEmpty extends DT = DT> {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: intentional
-export type $A = Apply<any, any>;
+export type $A = ApplyNoExts<any, any>;
 // biome-ignore lint/suspicious/noExplicitAny: intentional
 export type $AOf<T> = Apply<T, any>;
 

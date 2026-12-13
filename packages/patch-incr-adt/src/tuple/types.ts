@@ -2,11 +2,14 @@ import type { DeriveProductShapedChangeTuple } from "@/product";
 import type { $A, $T, Apply, DRO } from "@/types/algebra";
 
 // biome-ignore lint/suspicious/noExplicitAny: intentional
-export type AnyTuple<T = any> = [] | [T, ...T[]];
+export type AnyTuple<T = any> = readonly [] | readonly [T, ...T[]];
 
 export type DeriveTupleValue<Shape extends AnyTuple<$A>> = Shape extends []
 	? Readonly<[]>
-	: Shape extends [infer X extends $A, ...infer Xs extends AnyTuple<$A>]
+	: Shape extends readonly [
+				infer X extends $A,
+				...infer Xs extends AnyTuple<$A>,
+			]
 		? Readonly<[$T<X>, ...DeriveTupleValue<Xs>]>
 		: never;
 

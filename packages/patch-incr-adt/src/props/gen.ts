@@ -192,10 +192,11 @@ export class ArbTupleShaped<
 			throw new Error("BaseProductShapedTuple methods must be defined");
 		}
 
+		// @ts-expect-error Need to fix this derivation
 		return apply.arbProductTuple(depth - 1).map(
 			apply.fromTuple,
 			// biome-ignore lint/style/noNonNullAssertion: won't change inside closure
-			apply.toTuple ? (x) => apply.toTuple!(x as never) : undefined,
+			apply.toTuple ? (x: unknown) => apply.toTuple!(x as never) : undefined,
 		);
 	}
 

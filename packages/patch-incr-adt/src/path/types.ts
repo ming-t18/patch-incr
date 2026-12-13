@@ -1,5 +1,5 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Need type constraints containing `any` */
-import type { AnyTuple, ATuple, KeyOfTuple } from "tuple";
+import type { AnyTuple, ATuple } from "tuple";
 import type { $A } from "types";
 import type { Defined } from "types/algebra";
 import type { ARecord } from "@/record";
@@ -40,10 +40,10 @@ export interface AShaped<
 	Shape extends Record<Key, $A>,
 	Key extends keyof Shape,
 > {
-	readonly "~keyed"?: AKeyed<Shape, Key>;
+	readonly "~keyed": AKeyed<Shape, Key>;
 }
 export interface AShapedWithURI {
-	readonly "~keyed"?: {
+	readonly "~keyed": {
 		readonly URI: WithShapeURI;
 	};
 }
@@ -81,7 +81,7 @@ declare module "@/record" {
 		Map extends Record<Key, $A>,
 		Key extends keyof Map = keyof Map,
 	> extends AShaped<Map, Key> {
-		readonly "~keyed"?: {
+		readonly "~keyed": {
 			readonly URI: "ARecord";
 			readonly shape: Map;
 			readonly key: Key;
@@ -91,11 +91,11 @@ declare module "@/record" {
 
 declare module "@/tuple/tuple" {
 	export interface ATuple<Shape extends AnyTuple<$A>> {
-		readonly "~keyed"?: {
-			readonly URI: "ATuple";
-			readonly shape: Shape;
-			readonly key: KeyOfTuple<Shape>;
-		};
+		// readonly "~keyed": {
+		// 	readonly URI: "ATuple";
+		// 	readonly shape: Shape;
+		// 	readonly key: KeyOfTuple<Shape>;
+		// };
 	}
 }
 
@@ -105,7 +105,7 @@ declare module "@/union" {
 		Key extends keyof Map = keyof Map,
 	> extends AShaped<Map, Key> {
 		// Cnanot be reshaped.
-		readonly "~keyed"?: {
+		readonly "~keyed": {
 			readonly shape: Map;
 			readonly key: Key;
 		};
