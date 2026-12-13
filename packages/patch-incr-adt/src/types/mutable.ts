@@ -20,13 +20,13 @@ declare module "@/record" {
 		Map extends Record<Key, $A>,
 		Key extends keyof Map = keyof Map,
 	> {
-		"~mut": { [key in Key]: $Mut<Map[Key]> };
+		readonly "~mut": { [key in Key]: $Mut<Map[Key]> };
 	}
 }
 
 declare module "@/tuple/tuple" {
 	export interface ATuple<Shape extends AnyTuple<$A>> {
-		"~mut": DeriveTupleMut<Shape>;
+		readonly "~mut": DeriveTupleMut<Shape>;
 	}
 }
 
@@ -35,12 +35,12 @@ declare module "@/union" {
 		Map extends Record<Key, $A>,
 		Key extends keyof Map = keyof Map,
 	> {
-		"~mut": { [k in Key]: $Mut<Map[k]> }[Key];
+		readonly "~mut": { [k in Key]: $Mut<Map[k]> }[Key];
 	}
 }
 
 declare module "@/array" {
 	export interface AArray<A extends $A> {
-		"~mut": $Mut<A>[];
+		readonly "~mut": $Mut<A>[];
 	}
 }
