@@ -6,9 +6,9 @@ export class AForwarding<AInner extends $A>
 	declare readonly "~apply": {
 		readonly value: $T<AInner>;
 		readonly change: $D<AInner>;
-		readonly empty: $D<AInner>;
-		readonly replace: $D<AInner>;
-		readonly internal: $D<AInner>;
+		readonly empty: AInner["~apply"]["empty"];
+		readonly replace: AInner["~apply"]["replace"];
+		readonly internal: AInner["~apply"]["internal"];
 	};
 	readonly #inner: AInner;
 	readonly structure: ApplyStructure;

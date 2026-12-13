@@ -2,7 +2,7 @@ import { mapShape } from "@/helpers/shape";
 import { type ASingleKey, singleKey } from "@/map";
 import { AForwarding } from "@/map/forward";
 import type { $A, $D, $T, Apply } from "@/types";
-import { type AUnion, union } from "@/union";
+import { type AUnion, type UnionChangeEntry, union } from "@/union";
 
 export type DeriveTaggedUnionValue<
 	Shape extends Record<Key, $A>,
@@ -70,6 +70,13 @@ export class ATaggedUnion<
 			),
 		);
 		this.union = this._underlying;
+	}
+
+	fromChangeCase<K extends Key>(
+		key: K,
+		change: $D<Shape[K]>,
+	): UnionChangeEntry<K, $D<Shape[K]>> {
+		return { type: key, change };
 	}
 }
 
