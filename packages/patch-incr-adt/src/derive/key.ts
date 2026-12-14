@@ -69,7 +69,7 @@ declare module "@/union/tagged" {
 }
 
 declare module "@/optional" {
-	export interface AOptional<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
+	export interface AOptional<A extends $A> {
 		readonly "~deriveKey": ["AOptional", A];
 	}
 }

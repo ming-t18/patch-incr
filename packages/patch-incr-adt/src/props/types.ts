@@ -179,7 +179,7 @@ declare module "@/union" {
 }
 
 declare module "@/optional" {
-	export interface AOptional<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
+	export interface AOptional<A extends $A> {
 		getArbApply: [ImplsGetArbApply<A>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;

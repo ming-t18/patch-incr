@@ -1,8 +1,8 @@
 import { getReplaceOnly, isReplaceOnly, makeReplaceOnly } from "@/replaceOnly";
 import {
+	type $A,
 	type $D,
 	type $T,
-	type Apply,
 	BaseApplyClass,
 	type ReplaceOnly,
 } from "@/types";
@@ -12,18 +12,14 @@ export function isReplaceUndefined(x: unknown): x is ReplaceOnly<undefined> {
 	return isReplaceOnly(x) ? getReplaceOnly(x) === undefined : false;
 }
 
-export class AOptional<
-	A extends Apply<T, DT>,
-	T = $T<A>,
-	DT = $D<A>,
-> extends BaseApplyClass<
-	T | undefined,
-	DT | ReplaceOnly<undefined>,
+export class AOptional<A extends $A> extends BaseApplyClass<
+	$T<A> | undefined,
+	$D<A> | ReplaceOnly<undefined>,
 	A["empty"]
 > {
 	declare readonly "~apply": {
-		readonly value: T | undefined;
-		readonly change: ReplaceOnly<undefined> | DT;
+		readonly value: $T<A> | undefined;
+		readonly change: ReplaceOnly<undefined> | $D<A>;
 		readonly empty: A["~apply"]["empty"];
 		readonly replace: A["~apply"]["replace"] | ReplaceOnly<undefined>;
 		readonly internal: A["~apply"]["internal"];
@@ -36,9 +32,9 @@ export class AOptional<
 	}
 
 	apply(
-		value: T | undefined,
-		change: DT | ReplaceOnly<undefined>,
-	): T | undefined {
+		value: $T<A> | undefined,
+		change: $D<A> | ReplaceOnly<undefined>,
+	): $T<A> | undefined {
 		if (isReplaceUndefined(change)) {
 			return undefined;
 		}
@@ -57,8 +53,8 @@ export class AOptional<
 	}
 
 	override canApply(
-		value: T | undefined,
-		change: DT | ReplaceOnly<undefined>,
+		value: $T<A> | undefined,
+		change: $D<A> | ReplaceOnly<undefined>,
 	): boolean {
 		if (isReplaceUndefined(change)) {
 			return true;
@@ -71,7 +67,7 @@ export class AOptional<
 		return this.inner.canApply(value, change);
 	}
 
-	fromReplace(value: T | undefined): DT | ReplaceOnly<undefined> {
+	fromReplace(value: $T<A> | undefined): $D<A> | ReplaceOnly<undefined> {
 		if (value === undefined) {
 			return makeReplaceOnly(undefined);
 		}
@@ -80,18 +76,18 @@ export class AOptional<
 	}
 
 	isReplace(
-		change: DT | ReplaceOnly<undefined>,
-	): ReplaceOnly<T | undefined> | null {
-		if (isReplaceOnly<T | undefined>(change)) {
+		change: $D<A> | ReplaceOnly<undefined>,
+	): ReplaceOnly<$T<A> | undefined> | null {
+		if (isReplaceOnly<$T<A> | undefined>(change)) {
 			return change;
 		}
 		return this.inner.isReplace(change);
 	}
 
 	combine(
-		d1: DT | ReplaceOnly<undefined>,
-		d2: DT | ReplaceOnly<undefined>,
-	): DT | ReplaceOnly<undefined> {
+		d1: $D<A> | ReplaceOnly<undefined>,
+		d2: $D<A> | ReplaceOnly<undefined>,
+	): $D<A> | ReplaceOnly<undefined> {
 		if (isReplaceUndefined(d2)) {
 			return d2;
 		}
@@ -109,8 +105,8 @@ export class AOptional<
 	}
 
 	override canCombine(
-		d1: DT | ReplaceOnly<undefined>,
-		d2: DT | ReplaceOnly<undefined>,
+		d1: $D<A> | ReplaceOnly<undefined>,
+		d2: $D<A> | ReplaceOnly<undefined>,
 	): boolean {
 		if (isReplaceUndefined(d2)) {
 			return true;
@@ -121,11 +117,13 @@ export class AOptional<
 		return this.inner.canCombine(d1, d2);
 	}
 
-	isEmpty(d: DT | ReplaceOnly<undefined>): boolean {
+	isEmpty(d: $D<A> | ReplaceOnly<undefined>): boolean {
 		return isReplaceUndefined(d) ? false : this.inner.isEmpty(d);
 	}
 
-	override trim(d: DT | ReplaceOnly<undefined>): DT | ReplaceOnly<undefined> {
+	override trim(
+		d: $D<A> | ReplaceOnly<undefined>,
+	): $D<A> | ReplaceOnly<undefined> {
 		if (isReplaceUndefined(d)) {
 			return d;
 		}
@@ -133,6 +131,4 @@ export class AOptional<
 	}
 }
 
-export const optional = <A extends Apply<T, DT>, T = $T<A>, DT = $D<A>>(
-	inner: A,
-) => new AOptional<A, T, DT>(inner);
+export const optional = <A extends $A>(inner: A) => new AOptional<A>(inner);

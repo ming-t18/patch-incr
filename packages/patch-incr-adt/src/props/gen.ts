@@ -18,7 +18,7 @@ import {
 } from "@/product";
 import { ARecord } from "@/record";
 import { makeReplaceOnly } from "@/replaceOnly";
-import type { $D, $T, Apply } from "@/types/algebra";
+import type { $A, $D, $T } from "@/types/algebra";
 import {
 	ARB_VALUE_DEPTH,
 	arbEmptyOrReplace,
@@ -331,14 +331,10 @@ AUnion.prototype.getArbApply = function <
 	return new ArbUnion<AUnion<Map, Key>, Map, Key>(this);
 };
 
-export class ArbOptional<
-	A extends AOptional<AInner>,
-	AInner extends AnyHasArbApply & Apply<T, DT>,
-	T = $T<AInner>,
-	DT = $D<AInner>,
-> implements ArbApply<A>
+export class ArbOptional<AInner extends AnyHasArbApply & $A>
+	implements ArbApply<AOptional<AInner>>
 {
-	constructor(readonly apply: A) {}
+	constructor(readonly apply: AOptional<AInner>) {}
 
 	arbValue(depth: number) {
 		if (depth <= 2) {
@@ -359,7 +355,7 @@ export class ArbOptional<
 			},
 		);
 	}
-	arbChange(opts: ArbChangeConfig<$T<A>>) {
+	arbChange(opts: ArbChangeConfig<$T<AOptional<AInner>>>) {
 		const valueIsProvided = opts && "value" in opts;
 		const undefinedPart = {
 			weight: 1,
@@ -396,12 +392,10 @@ export class ArbOptional<
 	}
 }
 
-AOptional.prototype.getArbApply = function <
-	AInner extends AnyHasArbApply & Apply<T, DT>,
-	T = $T<AInner>,
-	DT = $D<AInner>,
->(this: AOptional<AInner>) {
-	return new ArbOptional(this);
+AOptional.prototype.getArbApply = function <AInner extends AnyHasArbApply & $A>(
+	this: AOptional<AInner>,
+) {
+	return new ArbOptional<AInner>(this);
 };
 
 export class ArbMapValue<
