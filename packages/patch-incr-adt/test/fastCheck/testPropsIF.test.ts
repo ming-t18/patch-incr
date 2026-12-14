@@ -91,7 +91,6 @@ export const testCasesIFR = <
 ) => {
 	const func1: IF1<A, APair<B, R>> = { ...func, kind: IFKind.IF1 };
 	const props = makePropsIF<A, APair<B, R>>(func1);
-	// @ts-expect-error Derive check fails
 	propTestCase(func1, props);
 };
 

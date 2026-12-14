@@ -31,8 +31,8 @@ export const union1 = s.union(
 
 export const union1NoGen = s.union(
 	{
-		left: s.string(),
-		right: s.number(),
+		left: s.atomic<string>(),
+		right: s.atomic<number>(),
 	},
 	(x) => (typeof x === "string" ? "left" : "right"),
 );
@@ -40,10 +40,11 @@ export const union1NoGen = s.union(
 export const union1NoGenFailOnRight = s.union(
 	{
 		left: p.string(),
-		right: s.number(),
+		right: s.atomic<number>(),
 	},
 	(x) => (typeof x === "string" ? "left" : "right"),
 );
+type _Test = (typeof union1NoGen)["getArbApply"];
 
 describe("union", () => {
 	describe("singleton", () => {
@@ -73,12 +74,10 @@ describe("union", () => {
 		});
 
 		it.skip("type checking on arb", () => {
-			const _shouldFailTypeCheck = [
-				// @ts-expect-error arbValue must fail type constraint
-				union1NoGen.getArbApply(),
-				// @ts-expect-error error message should mention "right" is causing the problem
-				union1NoGenFailOnRight.getArbApply(),
-			];
+			const _shouldTypeCheck: readonly [
+				p.ImplsGetArbApply<typeof union1NoGen>,
+				p.ImplsGetArbApply<typeof union1NoGenFailOnRight>,
+			] = [false, false] as const;
 			const _shouldPassTypeCheck = [union1.getArbApply()];
 		});
 		it("applying any valid patch returns a value of correct type", () => {

@@ -22,10 +22,7 @@ const defined: s.$T<typeof recordOpt> = { a: false, b: "test" };
 describe("optional", () => {
 	describe("of record", () => {
 		it.skip("type checking for optional arb", () => {
-			const _shouldNotTypeCheck = [
-				// @ts-expect-error must fail type constraint
-				recordOpt.getArbApply(),
-			];
+			const _f: p.ImplsGetArbApply<typeof recordOpt> = false;
 			const _shouldTypeCheck = [recordOptWithArb.getArbApply()];
 		});
 		it("should replace defined to undefined", () => {

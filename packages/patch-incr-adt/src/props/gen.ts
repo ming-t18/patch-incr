@@ -240,7 +240,6 @@ BaseProductShapedTuple.prototype.arbProductTuple = function <
 	) as Arb<never>;
 };
 
-// @ts-expect-error Can't match type constraint due to OmitRecursive
 BaseProductShapedTuple.prototype.getArbApply = function <
 	Shape extends AnyTuple<AnyHasArbApply>,
 >(this: ATuple<Shape>) {

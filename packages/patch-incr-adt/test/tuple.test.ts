@@ -37,10 +37,7 @@ describe("tuple", () => {
 	});
 	it.skip("type checking", () => {
 		const _shouldTypeCheck = [tup.getArbApply()];
-		const _shouldNotTypeCheck = [
-			// @ts-expect-error should fail
-			tupNoArb.getArbApply(),
-		];
+		const _shouldNotTypeCheck: p.ImplsGetArbApply<typeof tupNoArb> = false;
 	});
 	describe("properties", () => {
 		testCasesPropsApply(tup);

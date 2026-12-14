@@ -1,7 +1,7 @@
 import type { Arbitrary as Arb } from "fast-check";
-import type { NO_DERIVE, OmitRecursive, RecBrand } from "types/utils";
+import type { IsNoDerive, NO_DERIVE, RecBrand } from "types/utils";
 import type { DeriveRecordValue } from "@/record/types";
-import type { AnyTuple, DeriveTupleValue } from "@/tuple";
+import type { AnyTuple, DeriveTupleValue, KeyOfTuple } from "@/tuple";
 import type { $A, $D, $T, Apply } from "@/types/algebra";
 
 export type { Arbitrary as Arb } from "fast-check";
@@ -31,6 +31,14 @@ export type {
 
 // biome-ignore lint/suspicious/noExplicitAny: intentional
 export type AnyHasArbApply = HasArbApply<any, any>;
+
+export type ImplsGetArbApply<T> = T extends RecBrand
+	? true
+	: T extends AnyHasArbApply
+		? [IsNoDerive<T["getArbApply"]>] extends [false]
+			? true
+			: false
+		: false;
 
 export type ArbRecordValueFromRecordArb<
 	Shape extends Record<Key, $A>,
@@ -80,6 +88,21 @@ export interface HasArbProductRecord<
 	arbProductRecord: () => Arb<DeriveRecordValue<Shape, Key>>;
 }
 
+export type AllHasArbApply<
+	Shape extends Record<Key, unknown>,
+	Key extends keyof Shape = keyof Shape,
+> = {
+	[k in Key]: [Shape[k]] extends [RecBrand]
+		? true
+		: [IsNoDerive<Shape[k]>] extends [true]
+			? false
+			: [ImplsGetArbApply<Shape[k]>] extends [true]
+				? true
+				: false;
+}[Key] extends true
+	? true
+	: false;
+
 declare module "@/product/object" {
 	export interface BaseProductShaped<
 		Prod,
@@ -94,7 +117,10 @@ declare module "@/product/object" {
 			| ((depth: number) => Arb<DeriveRecordValue<Shape, Key>>)
 			| undefined;
 
-		getArbApply: OmitRecursive<Shape> extends Record<Key, AnyHasArbApply>
+		getArbApply: [
+			AllHasArbApply<Shape, Key>,
+			this["arbProductRecord"],
+		] extends [true, (_d: number) => infer _T]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
@@ -116,7 +142,7 @@ declare module "@/product/tuple" {
 			| ((depth: number) => Arb<DeriveTupleValue<Shape>>)
 			| unknown;
 
-		getArbApply: OmitRecursive<Shape> extends AnyTuple<AnyHasArbApply>
+		getArbApply: [AllHasArbApply<Shape, KeyOfTuple<Shape>>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
@@ -127,7 +153,7 @@ declare module "@/record" {
 		Map extends Record<Key, $A>,
 		Key extends keyof Map = keyof Map,
 	> {
-		arbProductRecord: OmitRecursive<Map> extends Record<Key, AnyHasArbApply>
+		arbProductRecord: [AllHasArbApply<Map, Key>] extends [true]
 			? (depth: number) => Arb<DeriveRecordValue<Map, Key>>
 			: NO_DERIVE;
 	}
@@ -135,7 +161,7 @@ declare module "@/record" {
 
 declare module "@/tuple/tuple" {
 	export interface ATuple<Shape extends AnyTuple<$A>> {
-		arbProductTuple: Shape extends AnyTuple<AnyHasArbApply>
+		arbProductTuple: [AllHasArbApply<Shape, KeyOfTuple<Shape>>] extends [true]
 			? () => Arb<DeriveTupleValue<Shape>>
 			: NO_DERIVE;
 	}
@@ -146,7 +172,7 @@ declare module "@/union" {
 		Map extends Record<Key, $A>,
 		Key extends keyof Map = keyof Map,
 	> {
-		getArbApply: OmitRecursive<Map> extends Record<Key, AnyHasArbApply>
+		getArbApply: [AllHasArbApply<Map, Key>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
@@ -154,7 +180,7 @@ declare module "@/union" {
 
 declare module "@/optional" {
 	export interface AOptional<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
-		getArbApply: A extends HasArbApply<T, DT> | RecBrand
+		getArbApply: [ImplsGetArbApply<A>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
@@ -167,14 +193,14 @@ declare module "@/map" {
 		T0 = $T<A>,
 		DT0 = $D<A>,
 	> {
-		getArbApply: A extends HasArbApply<T0, DT0> | RecBrand
+		getArbApply: [ImplsGetArbApply<A>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
 }
 declare module "@/map/forward" {
 	export interface AForwarding<AInner extends $A> {
-		getArbApply: AInner extends AnyHasArbApply | RecBrand
+		getArbApply: [ImplsGetArbApply<AInner>] extends [true]
 			? () => ArbApply<AInner>
 			: NO_DERIVE;
 	}
@@ -182,7 +208,7 @@ declare module "@/map/forward" {
 
 declare module "@/array" {
 	export interface AArray<A extends $A> {
-		getArbApply: A extends HasArbApply<$T<A>, $D<A>>
+		getArbApply: [ImplsGetArbApply<A>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}
@@ -190,6 +216,8 @@ declare module "@/array" {
 
 declare module "@/array/stack" {
 	export interface AArrayStack<A extends Apply<T, DT>, T = $T<A>, DT = $D<A>> {
-		getArbApply: A extends AnyHasArbApply ? () => ArbApply<this> : NO_DERIVE;
+		getArbApply: [ImplsGetArbApply<A>] extends [true]
+			? () => ArbApply<this>
+			: NO_DERIVE;
 	}
 }

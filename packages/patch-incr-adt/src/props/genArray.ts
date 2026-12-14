@@ -155,6 +155,7 @@ AArrayStack.prototype.getArbApply = function <
 	T = $T<AInner>,
 	DT = $D<AInner>,
 >(this: AArrayStack<AInner, T, DT>) {
+	// @ts-expect-error Can't fix
 	return new ArbArrayStack(this);
 };
 

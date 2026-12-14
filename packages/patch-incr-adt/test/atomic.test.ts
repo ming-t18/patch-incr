@@ -1,15 +1,14 @@
 import { describe, it } from "bun:test";
-import * as s from "@/index";
 import * as p from "@/props";
 import { testCasesPropsApply } from "./fastCheck/testPropsApply.test";
 
 describe("atomic", () => {
 	it.skip("type checking on arb", () => {
-		const _shouldFailTypeCheck = [
-			// @ts-expect-error arbValue must fail type constraint
-			s.boolean().getArbApply(),
-		];
-		const _shouldPassTypeCheck = [p.boolean().getArbApply()];
+		const b = p.boolean();
+		const _f: p.ImplsGetArbApply<typeof b> = true;
+		const _shouldPassTypeCheck = p.boolean().getArbApply() satisfies p.ArbApply<
+			typeof b
+		>;
 	});
 
 	describe("boolean", () => {

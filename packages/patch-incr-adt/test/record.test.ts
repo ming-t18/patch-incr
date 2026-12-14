@@ -40,13 +40,11 @@ type _ItemChange = s.$D<typeof item>;
 
 describe("record types", () => {
 	it.skip("type checking for gen", () => {
-		const _shouldPassTypeCheck = [item.arbProductRecord(0), item.getArbApply()];
-		const _shouldFailTypeCheck = [
-			// @ts-expect-error Should fail
-			itemNoGen.arbProductRecord(),
-			// @ts-expect-error Should fail
-			itemNoGen.getArbApply(),
-		];
+		const _shouldPassTypeCheck = [
+			item.arbProductRecord(0),
+			item.getArbApply(),
+		] as const;
+		const _shouldFailTypeCheck: p.ImplsGetArbApply<typeof itemNoGen> = false;
 	});
 
 	describe("singleton", () => {
