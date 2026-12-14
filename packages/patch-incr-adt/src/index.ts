@@ -7,6 +7,7 @@ export { cons, list } from "./list";
 export * from "./map";
 export * from "./modules";
 export * from "./optional";
+export type { APair } from "./pair";
 export { pair } from "./pair";
 export * from "./rec";
 export * from "./record";

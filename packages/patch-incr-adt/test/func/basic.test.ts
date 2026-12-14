@@ -10,6 +10,37 @@ import {
 	testCasesIFA,
 } from "../fastCheck/testPropsIF.test";
 
+describe("assignability", () => {
+	test.skip("assigning to generic IF", () => {
+		const _f1: s.IF<s.$A, s.$A> = f.identity(p.boolean());
+		const _f2: s.IF<s.$A, s.$A> = f.toIF1(f.identity(p.boolean()));
+		const _f3: s.IF<s.$A, s.$A> = f.toIFR(
+			f.identity(s.pair(p.string(), p.boolean())),
+		) as s.IFR<
+			s.APair<s.AAtomic<string>, s.AAtomic<boolean>>,
+			s.AAtomic<string>,
+			s.AAtomic<boolean>
+		>;
+	});
+
+	test.skip("assigning to specific IF", () => {
+		const _f1: s.IF<s.AAtomic<boolean>, s.AAtomic<boolean>> = f.identity(
+			p.boolean(),
+		);
+		const _f2: s.IF<s.AAtomic<boolean>, s.AAtomic<boolean>> = f.toIF1(
+			f.identity(p.boolean()),
+		);
+		const _f3: s.IF<
+			s.APair<s.AAtomic<string>, s.AAtomic<boolean>>,
+			s.AAtomic<string>
+		> = f.toIFR(f.identity(s.pair(p.string(), p.boolean()))) as s.IFR<
+			s.APair<s.AAtomic<string>, s.AAtomic<boolean>>,
+			s.AAtomic<string>,
+			s.AAtomic<boolean>
+		>;
+	});
+});
+
 describe("identity", () => {
 	const idb = f.identity(p.boolean());
 	const idr = f.identity(

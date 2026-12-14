@@ -1,4 +1,5 @@
-import type { $A, $T, IF } from "@/types";
+import type { APair } from "pair";
+import type { $A, $T, IF, IFR } from "@/types";
 import { type IF1, type IFA, IFKind } from "@/types/func";
 import type { IIsoA } from "@/types/func/iso";
 import { makeIF1, makeIFA, REEVAL } from "./helpers";
@@ -110,6 +111,14 @@ export const toIF1 = <A extends $A, B extends $A>({
 	forward,
 }: IFA<A, B>): IF1<A, B> => {
 	return { kind: IFKind.IF1, input, output, evaluate, forward };
+};
+export const toIFR = <A extends $A, B extends $A, R extends $A>({
+	input,
+	output,
+	evaluate,
+	forward,
+}: IFA<A, APair<B, R>> | IF1<A, APair<B, R>>): IFR<A, B, R> => {
+	return { kind: IFKind.IFR, input, output, evaluate, forward };
 };
 
 /**
