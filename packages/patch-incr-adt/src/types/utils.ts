@@ -4,7 +4,7 @@ export type IsAny<T> = boolean extends (T extends never ? true : false)
 
 /** For failed derivation checks. */
 // biome-ignore lint/suspicious/noExplicitAny: intentional
-export type NO_DERIVE = any;
+export type NO_DERIVE = any & { readonly _NO_DERIVE?: true };
 
 export type IsNoDerive<T> = IsAny<T>;
 
