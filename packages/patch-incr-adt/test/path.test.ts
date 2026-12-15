@@ -1,7 +1,19 @@
 import { describe, test } from "bun:test";
-import type { GetHelper } from "derive/shaped";
-import type { $Get, $Key, $Paths, $Shape, KInner } from "path/types";
+import type * as ds from "derive/reshape";
+import type {
+	DeriveKey as DeriveKeys,
+	DeriveShaped,
+	GetHelper,
+} from "@/derive/shaped";
 import * as s from "@/index";
+import type {
+	$Get,
+	$Key as $Keys,
+	$Paths,
+	$Shape,
+	KInner,
+	Reshape,
+} from "@/path/types";
 import * as p from "@/props";
 
 const item = s.record({
@@ -26,27 +38,13 @@ type _Paths = $Paths<typeof tup1>;
 
 describe("$Get/$Keys", () => {
 	test.skip("type checking, record", () => {
-		type KeyOfRecord = $Key<typeof item>;
+		type KeyOfRecord = $Keys<typeof item>;
 		const _shouldTypeCheck: KeyOfRecord = "done";
 
 		type _ShapedOfRecord = GetHelper<$Shape<typeof item>, KeyOfRecord, "done">;
 
 		type ATypeOfDone = $Get<typeof item, "done">;
 		const _bool: ATypeOfDone = p.boolean();
-
-		// TODO fix reshaping
-		// type ShapeItemWithoutId = Omit<$Shape<typeof item>, "id">;
-		// type ItemWithoutId = WithShape<typeof item, ShapeItemWithoutId>;
-		// const _item1: ItemWithoutId = s.record({
-		// 	done: p.boolean(),
-		// 	description: p.string(),
-		// });
-		// type KeyOfItem1 = $Key<typeof _item1>;
-		// const _shouldTypeCheckKey: KeyOfItem1 = "description" as const;
-		// // @ts-expect-error not assignable
-		// const _shouldNotTypeCheckKey: KeyOfItem1 = "id" as const;
-		// // @ts-expect-error not assignable
-		// const _item1ShouldFail: ItemWithoutId = s.record({ test: p.bigInt(), });
 	});
 
 	test.skip("type checking, array", () => {
@@ -64,7 +62,7 @@ describe("$Get/$Keys", () => {
 
 	test.skip("type checking, tuple", () => {
 		// '0' | '1' | '2'
-		type K = $Key<typeof tup>;
+		type K = $Keys<typeof tup>;
 		type _ST = $Shape<typeof tup>;
 		const _shouldTypeCheckKey: K = "2";
 		// @ts-expect-error K should not be a general type
@@ -90,5 +88,169 @@ describe("$Get/$Keys", () => {
 	test.skip("type checking, optional", () => {
 		type T = $Get<typeof opt1, KInner>;
 		const _t: s.$T<T> = "string";
+	});
+});
+
+describe("reshaping, type checking only", () => {
+	test.skip("enumerating all paths for atomic types", () => {
+		const _never: DeriveShaped<s.AZero> = null as never;
+		const _never1: $Keys<s.AZero> = null as never;
+		const _empty: $Paths<s.AZero> = [] as const;
+	});
+
+	test.skip("updating shape with Reshape", () => {
+		type ShapeItemWithoutId = Omit<$Shape<typeof item>, "id">;
+		type ItemWithoutId = Reshape<typeof item, ShapeItemWithoutId>;
+		const _item1: ItemWithoutId = s.record({
+			done: p.boolean(),
+			description: p.string(),
+		});
+		// 'done' | 'description'
+		type KeyOfItem1 = $Keys<typeof _item1>;
+		const _shouldTypeCheckKey: KeyOfItem1 = "description" as const;
+		// @ts-expect-error not assignable
+		const _shouldNotTypeCheckKey: KeyOfItem1 = "id" as const;
+		// @ts-expect-error not assignable
+		const _item1ShouldFail: ItemWithoutId = s.record({ test: p.bigInt() });
+	});
+
+	test.skip("reshape at key or path, array only", () => {
+		type AArr2D = s.AArray<s.AArray<s.AAtomic<string>>>;
+		type _Ps = $Paths<AArr2D>;
+		const _reshaped0: ds.ReshapeAtPath<
+			AArr2D,
+			[],
+			s.AAtomic<string>
+		> = s.string();
+		const _reshaped1: ds.ReshapeAtPath<
+			AArr2D,
+			[KInner],
+			s.AAtomic<string>
+		> = s.array(s.string());
+		const _reshaped2: ds.ReshapeAtPath<
+			AArr2D,
+			[KInner, KInner],
+			s.AAtomic<number>
+		> = s.array(s.array(s.number()));
+	});
+
+	test.skip("reshape at key or path, record and array", () => {
+		type TestReshapeInner = ds.ReshapeInner<
+			s.AArray<s.AAtomic<string>>,
+			s.AAtomic<number>
+		>;
+		const _reshapedInner: TestReshapeInner = s.array(s.number());
+		type ARecordBefore = s.ARecord<{
+			str: s.AAtomic<string>;
+			bool: s.AArray<s.AAtomic<boolean>>;
+		}>;
+		type ATestReshape = Reshape<
+			ARecordBefore,
+			{ str: s.AAtomic<string>; bool: s.AAtomic<boolean>; zero: s.AZero }
+		>;
+		const reshaped: ATestReshape = s.record({
+			str: s.string(),
+			bool: s.boolean(),
+			zero: s.zeroType,
+		});
+
+		type ATestReshapeAtKey = ds.ReshapeAtKey<
+			ARecordBefore,
+			"bool",
+			s.AAtomic<boolean>
+		>;
+		const _reshapedAtKey: ATestReshapeAtKey = s.record({
+			str: s.string(),
+			bool: s.boolean(),
+			zero: s.zeroType,
+		});
+		type ATestReshapeAtKeyAdd = ds.ReshapeAtKey<
+			ATestReshapeAtKey,
+			"zero",
+			s.AZero
+		>;
+
+		type Ks = $Keys<ARecordBefore>;
+		type _As = { [k in Ks]: $Get<ARecordBefore, k> };
+		type _Ps = $Paths<ARecordBefore>;
+		const _reshapedAtKeyAdd: ATestReshapeAtKeyAdd = reshaped;
+
+		type AReshapedImmediate = ds.ReshapeAtPath<
+			ARecordBefore,
+			["bool"],
+			s.AArray<s.AAtomic<string>>
+		>;
+		const _reshaped1: AReshapedImmediate = s.record({
+			str: s.string(),
+			bool: s.array(s.string()),
+		});
+		type AReshapedElem = ds.ReshapeAtPath<
+			ARecordBefore,
+			["bool", KInner],
+			s.AArray<s.AAtomic<boolean>>
+		>;
+		const _reshaped2: AReshapedElem = s.record({
+			str: s.string(),
+			bool: s.array(s.array(s.boolean())),
+		});
+	});
+
+	test.skip("reshaping at key of path, tuples only", () => {
+		const p1 = s.pair(
+			s.number(),
+			s.tuple([s.nullType(), s.boolean(), s.number()]),
+		);
+		type _R1 = Reshape<typeof p1, [ReturnType<typeof s.nullType>], "0">;
+		type _SP = DeriveShaped<typeof p1>;
+		const _ks: DeriveKeys<typeof p1> = "1" as "0" | "1";
+		const _k: $Keys<typeof p1> = "0" as "0" | "1";
+		type Paths = $Paths<typeof p1>;
+		const _allPaths: Paths[] = [
+			[],
+			["0"],
+			["1"],
+			["1", /* autocomplete starts after open quote */ "0"],
+			["1", "1"],
+			["1", "2"],
+		];
+
+		type _RK = ds.ReshapeAtKey<typeof p1, "0", s.AAtomic<string>>;
+		const _reshape0: ds.ReshapeAtPath<
+			typeof p1,
+			["0"],
+			s.AAtomic<string>
+		> = s.pair(s.string(), p1.shape[1]);
+		const _reshape1: ds.ReshapeAtPath<
+			typeof p1,
+			["1"],
+			s.AAtomic<string>
+		> = s.pair(p1.shape[0], s.string());
+	});
+
+	test.skip("reshaping unions", () => {
+		const u1 = s.union(
+			{
+				object: s.record({
+					a: s.boolean(),
+					b: s.array(s.pair(s.number(), s.nullType())),
+				}),
+				string: s.string(),
+				boolean: s.boolean(),
+			},
+			(x) => typeof x as "object" | "string" | "boolean",
+		);
+		type Paths = $Paths<typeof u1>;
+		const _allPaths: Paths[] = [
+			[],
+			["object"],
+			["object", /* autocomplete after open quote: "a", "b" */ "a"],
+			["object", "b"],
+			// KInner doesn't have a value (declared only)
+			["object", "b", Symbol() as KInner],
+			["object", "b", Symbol() as KInner, "0"],
+			["object", "b", Symbol() as KInner, "1"],
+			["string"],
+			["boolean"],
+		];
 	});
 });

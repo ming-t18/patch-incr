@@ -6,7 +6,7 @@ export declare const KInner: unique symbol;
 export declare type KInner = typeof KInner;
 
 export type KeyType = string | typeof KInner;
-export type ShapeType = Record<KeyType, $A>;
+export type ShapeType<K extends KeyType> = Record<K, $A>;
 
 export interface Shaped<
 	Shape extends Record<Key, $A>,
@@ -42,15 +42,17 @@ export type DeriveShaped<T extends $A, TFail = never> =
 					: TFail
 		: TFail;
 
-export type DeriveShape<T extends $A> =
-	DeriveShaped<T> extends { shape: infer S } ? S : never;
+export type DeriveShape<T extends $A, TFail = never> =
+	DeriveShaped<T> extends { shape: infer S } ? S : TFail;
 
-export type DeriveKey<T extends $A> =
-	DeriveShaped<T> extends { key: infer K }
-		? K & (string | symbol)
-		: DeriveShaped<T> extends { inner: $A }
-			? KInner
-			: never;
+export type DeriveKey<T extends $A, TFail = never> =
+	DeriveShaped<T> extends never
+		? TFail
+		: DeriveShaped<T> extends { key: infer K }
+			? K
+			: DeriveShaped<T> extends { inner: infer _ extends $A }
+				? KInner
+				: TFail;
 
 export type GetHelper<
 	S,
@@ -78,7 +80,6 @@ export interface ShapedRegistry1<T0> {
 	AArrayStack: { inner: T0 };
 	AOptional: { inner: T0 };
 	AForwarding: { inner: T0 };
-	AMapValue: { inner: T0 };
 	ATuple: T0 extends AnyTuple ? { shape: T0; key: KeyOfTuple<T0> } : never;
 }
 

@@ -1,5 +1,6 @@
-import type { $A } from "types";
+import type * as rs from "@/derive/reshape";
 import type * as ds from "@/derive/shaped";
+import type { $A } from "@/types";
 
 export type { KInner } from "@/derive/shaped";
 
@@ -11,14 +12,10 @@ export type $Get<A extends $A, K extends $Key<A>> = ds.DeriveGet<
 	K & ds.KeyType
 >;
 
-export type $Paths<A extends $A> =
-	$Key<A> extends ds.KeyType
-		? { [k in $Key<A>]: [k, ...$Paths<$Get<A, k>>] }[$Key<A>]
-		: [];
+export type $Paths<A extends $A> = rs.EnumPaths<A>;
 
-// TODO fix this
-export type WithShape<
-	_A extends $A,
-	S1 extends Record<K1, $A>,
-	K1 extends keyof S1 = keyof S1,
-> = never;
+export type {
+	Reshape,
+	ReshapeAtKey,
+	ReshapeAtPath,
+} from "@/derive/reshape";

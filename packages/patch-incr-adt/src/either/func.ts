@@ -8,7 +8,6 @@ import {
 } from "@/funcs";
 import { makeIFA, REEVAL } from "@/funcs/helpers";
 import { FForwarding, FMapValue } from "@/funcs/map";
-import type { ASingleKey } from "@/map";
 import { Option } from "@/modules";
 import type { AOption } from "@/option";
 import type { $A, $T } from "@/types";
