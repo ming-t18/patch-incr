@@ -18,6 +18,12 @@ export interface HasDeriveKey<DK extends unknown[] = unknown[]> {
 	readonly "~deriveKey": DK;
 }
 
+declare module "@/types/algebra" {
+	export interface Apply<T, DT> {
+		readonly "~deriveKey"?: unknown;
+	}
+}
+
 declare module "@/constant" {
 	export interface AConstant<T, D> {
 		readonly "~deriveKey": ["AConstant", T, D];

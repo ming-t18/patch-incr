@@ -8,6 +8,9 @@ import {
 	type ReplaceOnly,
 } from "@/types";
 
+// biome-ignore lint/suspicious/noExplicitAny: intentional
+export type AnyAMapValue = AMapValue<$A, any, any>;
+
 /**
  * Creates a new `Apply` based on an existing `Apply`, except with the value-type
  * converted through a non-incremental isomorphism `map/unmap`.

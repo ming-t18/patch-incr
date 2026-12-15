@@ -1,13 +1,13 @@
-import type { AMapValue } from "@/map";
+import type { AnyAMapValue } from "@/map";
 import type { AForwarding } from "@/map/forward";
 import type { $A } from "@/types";
 import { type IFA, IFKind } from "@/types/func";
 import type { IIsoA } from "@/types/func/iso";
 
-export class FMapValue<A extends $A, T> {
-	constructor(readonly map: AMapValue<A, T>) {}
+export class FMapValue<AM extends AnyAMapValue> {
+	constructor(readonly map: AM) {}
 
-	intro(): IFA<A, AMapValue<A, T>> {
+	intro(): IFA<AM["inner"], AM> {
 		return {
 			kind: IFKind.IFA,
 			input: this.map.inner,
@@ -17,7 +17,7 @@ export class FMapValue<A extends $A, T> {
 		};
 	}
 
-	elim(): IFA<AMapValue<A, T>, A> {
+	elim(): IFA<AM, AM["inner"]> {
 		return {
 			kind: IFKind.IFA,
 			input: this.map,
@@ -27,7 +27,7 @@ export class FMapValue<A extends $A, T> {
 		};
 	}
 
-	iso(): IIsoA<A, AMapValue<A, T>> {
+	iso(): IIsoA<AM["inner"], AM> {
 		return { fwd: this.intro(), inv: this.elim() };
 	}
 }
