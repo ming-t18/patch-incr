@@ -4,6 +4,8 @@ import type { $A, $T, Apply, DRO } from "@/types/algebra";
 // biome-ignore lint/suspicious/noExplicitAny: intentional
 export type AnyTuple<T = any> = readonly [] | readonly [T, ...T[]];
 
+export type Tuple<T> = AnyTuple<T>;
+
 export type DeriveTupleValue<Shape extends AnyTuple<$A>> = Shape extends []
 	? Readonly<[]>
 	: Shape extends readonly [

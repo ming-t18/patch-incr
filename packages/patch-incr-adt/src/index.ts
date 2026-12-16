@@ -18,4 +18,5 @@ export * from "./tuple";
 export type * from "./types";
 export type * from "./union";
 export { union } from "./union";
+export { taggedUnion } from "./union/tagged";
 export * from "./unit";

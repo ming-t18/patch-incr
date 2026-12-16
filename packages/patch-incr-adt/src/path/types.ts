@@ -4,6 +4,8 @@ import type { $A } from "@/types";
 
 export type { KInner } from "@/derive/shaped";
 
+export type KeyOfShape<S extends object> = ds.KeyOfShape<S>;
+
 export type $Key<A extends $A> = ds.DeriveKey<A>;
 export type $Shape<A extends $A> = ds.DeriveShape<A>;
 export type $ShapeDef<A extends $A> = ds.DeriveShaped<A>;

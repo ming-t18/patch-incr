@@ -2,6 +2,12 @@
 	"name": "patch-incr-adt",
 	"module": "src/index.ts",
 	"type": "module",
+	"sideEffects": [
+		"src/funcs/option.ts",
+		"src/path/reshape.ts",
+		"src/props/gen.ts",
+		"src/props/genArray.ts"
+	],
 	"dependencies": {
 		"fast-check": "^4.10.2"
 	},

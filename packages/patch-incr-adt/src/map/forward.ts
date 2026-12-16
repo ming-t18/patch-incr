@@ -11,12 +11,15 @@ export class AForwarding<AInner extends $A>
 		readonly internal: AInner["~apply"]["internal"];
 	};
 	readonly #inner: AInner;
-	readonly structure: ApplyStructure;
-	readonly empty: $D<AInner>;
 	constructor(inner: AInner) {
 		this.#inner = inner;
-		this.structure = inner.structure;
-		this.empty = inner.empty;
+	}
+
+	get structure(): ApplyStructure {
+		return this.#inner.structure;
+	}
+	get empty() {
+		return this.#inner.empty;
 	}
 	get _underlying() {
 		return this.#inner;
@@ -45,5 +48,9 @@ export class AForwarding<AInner extends $A>
 	}
 	isEmpty(value: $D<AInner>): boolean {
 		return this.#inner.isEmpty(value);
+	}
+
+	toString() {
+		return `[${this.constructor.name}]`;
 	}
 }

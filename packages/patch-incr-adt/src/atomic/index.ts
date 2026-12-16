@@ -1,12 +1,16 @@
 import { getReplaceOnly, makeReplaceOnly } from "@/replaceOnly";
 import {
+	type Apply,
 	ApplyStructure,
 	BaseApplyClass,
 	type DRO,
 	type ReplaceOnly,
 } from "@/types/algebra";
 
-export class AAtomic<T> extends BaseApplyClass<T, DRO<T>, null> {
+export class AAtomic<T>
+	extends BaseApplyClass<T, DRO<T>, null>
+	implements Apply<T, DRO<T>>
+{
 	declare readonly "~apply": {
 		readonly value: T;
 		readonly change: DRO<T>;

@@ -137,6 +137,10 @@ export abstract class BaseApplyClass<T, DT, DTEmpty extends DT = DT> {
 	trim(x: DT): DT {
 		return x;
 	}
+
+	toString() {
+		return `[${this.constructor.name}]`;
+	}
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: intentional

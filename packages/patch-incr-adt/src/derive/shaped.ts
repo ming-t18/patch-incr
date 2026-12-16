@@ -54,6 +54,10 @@ export type DeriveKey<T extends $A, TFail = never> =
 				? KInner
 				: TFail;
 
+export type KeyOfShape<S extends object> = S extends AnyTuple
+	? KeyOfTuple<S>
+	: keyof S & KeyType;
+
 export type GetHelper<
 	S,
 	Keys extends KeyType,
@@ -79,7 +83,8 @@ export interface ShapedRegistry1<T0> {
 	AArray: { inner: T0 };
 	AArrayStack: { inner: T0 };
 	AOptional: { inner: T0 };
-	AForwarding: { inner: T0 };
+	// Base class, shouldn't be there
+	// AForwarding: { inner: T0 };
 	ATuple: T0 extends AnyTuple ? { shape: T0; key: KeyOfTuple<T0> } : never;
 }
 

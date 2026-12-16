@@ -1,6 +1,5 @@
 import type { $A } from "types";
 import type { AArray, AArrayStack } from "@/array";
-import type { AForwarding } from "@/map/forward";
 import type { AOptional } from "@/optional";
 import type { ARecord } from "@/record";
 import type { AnyTuple, ATuple, KeyOfTuple } from "@/tuple/tuple";
@@ -18,7 +17,8 @@ export interface FromShapedRegistryInner<Inner1 extends $A> {
 	AArray: AArray<Inner1>;
 	AArrayStack: AArrayStack<Inner1>;
 	AOptional: AOptional<Inner1>;
-	AForwarding: AForwarding<Inner1>;
+	// shouldn't be there due to it being a base class
+	// AForwarding: AForwarding<Inner1>;
 }
 
 export interface FromShapedRegistryShaped<

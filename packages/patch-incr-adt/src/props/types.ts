@@ -198,6 +198,7 @@ declare module "@/map" {
 			: NO_DERIVE;
 	}
 }
+
 declare module "@/map/forward" {
 	export interface AForwarding<AInner extends $A> {
 		getArbApply: [ImplsGetArbApply<AInner>] extends [true]
