@@ -11,11 +11,12 @@ export const mapShape = <
 ): Reshaped => {
 	const res = {} as Partial<Reshaped>;
 	for (const k of keys) {
-		try {
-			res[k] = fn(k, shape[k]);
-		} catch (e) {
-			console.log({ e, shape, res, k, sk: shape[k], rk: res[k] });
-		}
+		res[k] = fn(k, shape[k]);
+		// try {
+		// 	res[k] = fn(k, shape[k]);
+		// } catch (e) {
+		// 	console.log({ e, shape, res, k, sk: shape[k], rk: res[k] });
+		// }
 	}
 	return res as Reshaped;
 };
