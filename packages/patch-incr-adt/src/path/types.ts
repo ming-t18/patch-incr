@@ -1,5 +1,5 @@
-import type * as rs from "@/derive/reshape";
 import type * as ds from "@/derive/shaped";
+import type * as rs from "@/path/reshapeUtils";
 import type { $A } from "@/types";
 
 export type { KInner } from "@/derive/shaped";
@@ -20,4 +20,4 @@ export type {
 	Reshape,
 	ReshapeAtKey,
 	ReshapeAtPath,
-} from "@/derive/reshape";
+} from "@/path/reshapeUtils";

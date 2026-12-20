@@ -1,11 +1,11 @@
 import { describe, test } from "bun:test";
-import type * as ds from "derive/reshape";
 import type {
 	DeriveKey as DeriveKeys,
 	DeriveShaped,
 	GetHelper,
 } from "@/derive/shaped";
 import * as s from "@/index";
+import type * as ds from "@/path/reshapeUtils";
 import type {
 	$Get,
 	$Key as $Keys,

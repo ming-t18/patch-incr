@@ -1,17 +1,17 @@
-import type { $A } from "types";
 import type { AArray, AArrayStack } from "@/array";
-import type { AOptional } from "@/optional";
-import type { ARecord } from "@/record";
-import type { AnyTuple, ATuple, KeyOfTuple } from "@/tuple/tuple";
-import type { HasDeriveKey } from "./key";
-import type { ReshapeTupleRegistry } from "./reshapeTuple";
+import type { HasDeriveKey } from "@/derive/key";
+import type { ReshapeTupleRegistry } from "@/derive/reshapeTuple";
 import type {
 	DeriveGet,
 	DeriveKey,
 	DeriveShaped,
 	KeyType,
 	KInner,
-} from "./shaped";
+} from "@/derive/shaped";
+import type { AOptional } from "@/optional";
+import type { ARecord } from "@/record";
+import type { AnyTuple, ATuple, KeyOfTuple } from "@/tuple/tuple";
+import type { $A } from "@/types";
 
 export interface FromShapedRegistryInner<Inner1 extends $A> {
 	AArray: AArray<Inner1>;

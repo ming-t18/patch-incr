@@ -1,8 +1,8 @@
 import { type $A, type $D, type $T, type Apply, BaseApplyClass } from "types";
 import { AArray, AArrayStack } from "@/array";
 import type { KeyOfShape, KInner } from "@/derive";
-import type { Reshape, ReshapeAtKey } from "@/derive/reshape";
 import { AOptional } from "@/optional";
+import type { Reshape, ReshapeAtKey } from "@/path/reshapeUtils";
 import { ARecord } from "@/record";
 import { ATaggedUnion } from "@/union/tagged";
 
