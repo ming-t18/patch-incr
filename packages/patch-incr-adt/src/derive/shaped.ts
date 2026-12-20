@@ -8,18 +8,38 @@ export declare type KInner = typeof KInner;
 export type KeyType = string | typeof KInner;
 export type ShapeType<K extends KeyType> = Record<K, $A>;
 
-export interface Shaped<
-	Shape extends Record<Key, $A>,
-	Key extends keyof Shape,
-> {
-	readonly kind?: "union" | "product";
-	readonly shape: Shape;
-	readonly key: Key;
+export interface BaseShaped<Ix = unknown> {
+	/**
+	 * For a shaped type, determines if the parts are joined by a union or a product.
+	 * Affects how optics are derived.
+	 */
+	readonly kind: "union" | "product";
+	/** Determines if a type cannot be trivially shaped. */
 	readonly cannotReshape?: boolean;
+	/**
+	 * Determines if an index is required to access the value.
+	 * The subtype of `$A` for its index type.
+	 */
+	readonly indexType?: Ix;
 }
 
-export interface InnerShaped<T extends $A> {
-	readonly inner: T;
+/**
+ * `Shaped<Shaped, Key>` denotes an incremental type has a shape (record/tuple)
+ * with a particular key type.
+ *
+ * Used for:
+ *  - Access by path
+ *  - Optics derivation
+ */
+export interface Shaped<Shape, Key, Ix = unknown> extends BaseShaped<Ix> {
+	readonly shape: Shape;
+	readonly key: Key;
+}
+
+/** `InnerShaped<AInner>` */
+export interface InnerShaped<AInner, Ix = unknown> extends BaseShaped<Ix> {
+	readonly kind: "union" | "product";
+	readonly inner: AInner;
 }
 
 export type DeriveShaped<T extends $A, TFail = never> =
@@ -79,21 +99,28 @@ export type DeriveGet<T extends $A, K extends KeyType, TFail = never> =
 			? I
 			: TFail;
 
-export interface ShapedRegistry1<T0> {
-	AArray: { inner: T0 };
-	AArrayStack: { inner: T0 };
-	AOptional: { inner: T0 };
+/** Additional type constraints (inner : $A, Shaped : Record<...>) are unstated. */
+export type ShapedRegistry = Record<
+	string,
+	Shaped<unknown, unknown> | InnerShaped<unknown>
+>;
+export interface ShapedRegistry1<T0> extends ShapedRegistry {
+	AArray: { kind: "union"; inner: T0 };
+	AArrayStack: { kind: "union"; inner: T0 };
+	AOptional: { kind: "union"; inner: T0 };
 	// Base class, shouldn't be there
 	// AForwarding: { inner: T0 };
-	ATuple: T0 extends AnyTuple ? { shape: T0; key: KeyOfTuple<T0> } : never;
+	ATuple: T0 extends AnyTuple<$A>
+		? { kind: "product"; shape: T0; key: KeyOfTuple<T0> }
+		: never;
 }
 
-export interface ShapedRegistry2<T0, T1> {
-	ARecord: { shape: T0; key: T1 };
-	ATaggedUnion: { shape: T0; key: T1 };
+export interface ShapedRegistry2<T0, T1> extends ShapedRegistry {
+	ARecord: { kind: "product"; shape: T0; key: T1 };
+	ATaggedUnion: { kind: "product"; shape: T0; key: T1 };
 }
 
-export interface ShapedRegistry3<T0, T1, T2> {
+export interface ShapedRegistry3<T0, T1, T2> extends ShapedRegistry {
 	// T2 is the discrimant type
 	AUnion: { kind: "union"; shape: T0; key: T1; disc: T2; cannotReshape: true };
 }
