@@ -133,8 +133,21 @@ There are 4 core traits of algebraic data types. Incremental computation must be
 
 - Atomic type
 - Product type
+  - Record
+  - Tuple
 - Sum type
+  - Union
+  - Tagged union
 - Recursive type
+
+In addition, collections must be supported since they are often used in programming.
+- Array
+  - B-tree array
+- Mapping
+  - Partial mapping (`K -> V?`)
+  - Total mapping (`K -> V`)
+    - Finite (record/mapping)
+    - Infinite (function)
 
 #### Atomic type
 
