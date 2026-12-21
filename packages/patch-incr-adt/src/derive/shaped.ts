@@ -8,19 +8,24 @@ export declare type KInner = typeof KInner;
 export type KeyType = string | typeof KInner;
 export type ShapeType<K extends KeyType> = Record<K, $A>;
 
-export interface BaseShaped<Ix = unknown> {
+export interface BaseShaped {
 	/**
 	 * For a shaped type, determines if the parts are joined by a union or a product.
+	 * For a inner-type, the additional option "direct" exists to determine if the type is
+	 * merely a wrapper.
 	 * Affects how optics are derived.
+	 * - product: `T <-> A * R`
+	 * - union: `T <-> R + A`
+	 * - direct: `T <-> A` (or `T <-> A + 0, T <-> 1 * A`)
 	 */
-	readonly kind: "union" | "product";
+	readonly kind: "product" | "union" | "direct";
 	/** Determines if a type cannot be trivially shaped. */
 	readonly cannotReshape?: boolean;
 	/**
 	 * Determines if an index is required to access the value.
 	 * The subtype of `$A` for its index type.
 	 */
-	readonly indexType?: Ix;
+	readonly indexType?: unknown;
 }
 
 /**
@@ -31,14 +36,14 @@ export interface BaseShaped<Ix = unknown> {
  *  - Access by path
  *  - Optics derivation
  */
-export interface Shaped<Shape, Key, Ix = unknown> extends BaseShaped<Ix> {
+export interface Shaped<Shape, Key> extends BaseShaped {
 	readonly shape: Shape;
 	readonly key: Key;
 }
 
 /** `InnerShaped<AInner>` */
-export interface InnerShaped<AInner, Ix = unknown> extends BaseShaped<Ix> {
-	readonly kind: "union" | "product";
+export interface InnerShaped<AInner> extends BaseShaped {
+	readonly kind: "product" | "union" | "direct";
 	readonly inner: AInner;
 }
 

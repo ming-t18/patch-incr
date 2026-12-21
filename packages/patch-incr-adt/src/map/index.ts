@@ -95,7 +95,10 @@ export class ASingleKey<
 	K extends string | symbol,
 	A extends $A,
 > extends AMapValue<A, Record<K, $T<A>>> {
-	constructor(key: K, inner: A) {
+	constructor(
+		readonly key: K,
+		inner: A,
+	) {
 		super(
 			inner,
 			(x) => ({ [key]: x }) as Record<K, $T<A>>,

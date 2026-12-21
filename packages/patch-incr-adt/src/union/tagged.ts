@@ -36,8 +36,7 @@ const getDisc = <
  */
 export class ATaggedUnion<
 		Shape extends Record<Key, $A>,
-		Key extends (string | symbol) & keyof Shape = (string | symbol) &
-			keyof Shape,
+		Key extends string & keyof Shape = string & keyof Shape,
 	>
 	extends AForwarding<
 		AUnion<
@@ -82,7 +81,7 @@ export class ATaggedUnion<
 
 export const taggedUnion = <
 	Shape extends Record<Key, $A>,
-	Key extends (string | symbol) & keyof Shape = (string | symbol) & keyof Shape,
+	Key extends string & keyof Shape = string & keyof Shape,
 >(
 	shape: Shape,
 ): ATaggedUnion<Shape, Key> => new ATaggedUnion(shape);

@@ -47,8 +47,7 @@ declare module "@/record" {
 declare module "@/union/tagged" {
 	export interface ATaggedUnion<
 		Shape extends Record<Key, $A>,
-		Key extends (string | symbol) & keyof Shape = (string | symbol) &
-			keyof Shape,
+		Key extends string & keyof Shape = string & keyof Shape,
 	> {
 		reshape<
 			Shape1 extends object,
