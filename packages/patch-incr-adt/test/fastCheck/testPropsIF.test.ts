@@ -12,6 +12,7 @@ import {
 import { makePropsIF, makePropsIFA, type PropsIF } from "@/props/func";
 import type { $T } from "@/types/algebra";
 import { type IF, type IF1, type IFA, IFKind, type IFR } from "@/types/func";
+import { tryGetZodSchema } from "./testPropsApply.test";
 
 const propTestCase = <A extends AnyHasArbApply, B extends AnyHasArbApply>(
 	func: IF1<A, B> | IFA<A, B>,
@@ -67,6 +68,33 @@ const propTestCase = <A extends AnyHasArbApply, B extends AnyHasArbApply>(
 				fc.property(genValueWith2Changes(func.input), ({ x, dx1, dx2 }) =>
 					props.forwardCompose(x, dx1, dx2),
 				),
+			);
+		});
+	});
+
+	describe("Zod schema validation for the return value", () => {
+		const outSchema = tryGetZodSchema(func.output);
+		if (!outSchema) {
+			return;
+		}
+		it("return value should validate", () => {
+			fc.assert(
+				fc.property(genValueFromApply(func.input), (x) => {
+					const y = func.evaluate(x);
+					return outSchema.validate(y);
+				}),
+			);
+		});
+		it("return value after forwarded change should validate", () => {
+			fc.assert(
+				fc.property(genValueWithChange(func.input), ({ x, dx }) => {
+					const y = func.evaluate(x);
+					const dy = func.forward(x, dx, y);
+					return (
+						outSchema.validate(y) &&
+						outSchema.validate(func.output.apply(y, dy))
+					);
+				}),
 			);
 		});
 	});

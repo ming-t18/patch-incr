@@ -3,6 +3,9 @@ import { deepEquals } from "bun";
 import fc from "fast-check";
 import type { AnyHasArbApply } from "@/props";
 import { makePropsApply } from "@/props/change";
+import "@/derive/zod/impls";
+import { toApply } from "helpers/apply";
+import type { Zod } from "@/derive/zod";
 import {
 	genChangeFromApply,
 	genValueFromApply,
@@ -19,6 +22,18 @@ export const propCanApplyApplies = <A extends $A>(
 	fc.pre(apply.canApply(value, change));
 	apply.apply(value, change);
 	return true;
+};
+
+export const tryGetZodSchema = <A extends $A>(
+	apply: A,
+): Zod<$T<A>> | undefined => {
+	const apply1 = toApply(apply);
+	// zodType() breaks on recursive types, requiring a try-catch
+	try {
+		return apply1.zodType ? apply1.zodType() : undefined;
+	} catch (_e) {
+		return;
+	}
 };
 
 export const testCasesPropsApply = <A extends AnyHasArbApply>(apply: A) => {
@@ -122,6 +137,29 @@ export const testCasesPropsApply = <A extends AnyHasArbApply>(apply: A) => {
 				fc.property(genValueWith2Changes(apply), ({ dx1, dx2 }) =>
 					props.trimEmptyPreservedInCompose(dx1, dx2),
 				),
+		);
+	});
+
+	describe("Zod schema validation", () => {
+		const schema = tryGetZodSchema(apply);
+		if (!schema) {
+			return;
+		}
+
+		testProp("value should validate", () =>
+			fc.property(genValueFromApply(apply), (x) => schema.validate(x)),
+		);
+
+		testProp("value should validate post-application, 1 patch", () =>
+			fc.property(genValueWithChange(apply), ({ x, dx }) =>
+				schema.validate(apply.apply(x, dx)),
+			),
+		);
+
+		testProp("value should validate post-application, 2 patches", () =>
+			fc.property(genValueWith2Changes(apply), ({ x, dx1, dx2 }) =>
+				schema.validate(apply.apply(apply.apply(x, dx1), dx2)),
+			),
 		);
 	});
 };
