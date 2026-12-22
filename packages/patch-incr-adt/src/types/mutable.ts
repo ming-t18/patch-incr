@@ -17,10 +17,10 @@ export type DeriveTupleMut<Shape extends AnyTuple<$A>> = Shape extends []
 
 declare module "@/record" {
 	export interface ARecord<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
-		readonly "~mut": { [key in Key]: $Mut<Map[Key]> };
+		readonly "~mut": { [key in Key]: $Mut<Shape[Key]> };
 	}
 }
 
@@ -32,10 +32,10 @@ declare module "@/tuple/tuple" {
 
 declare module "@/union" {
 	export interface AUnion<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
-		readonly "~mut": { [k in Key]: $Mut<Map[k]> }[Key];
+		readonly "~mut": { [k in Key]: $Mut<Shape[k]> }[Key];
 	}
 }
 

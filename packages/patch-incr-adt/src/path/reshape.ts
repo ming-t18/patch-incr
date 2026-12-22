@@ -34,8 +34,8 @@ declare module "@/optional" {
 
 declare module "@/record" {
 	export interface ARecord<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
 		reshape<
 			Shape1 extends object,

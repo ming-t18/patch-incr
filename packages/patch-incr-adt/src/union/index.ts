@@ -59,28 +59,28 @@ export type DeriveUnionDisc<
  * is re-used or if a new discrimant function is created.
  */
 export class AUnion<
-	Map extends Record<Key, $A>,
-	Key extends keyof Map = keyof Map,
-	D extends UnionDisc<DeriveUnionValue<Map, Key>, Key> = UnionDisc<
-		DeriveUnionValue<Map, Key>,
+	Shape extends Record<Key, $A>,
+	Key extends keyof Shape = keyof Shape,
+	D extends UnionDisc<DeriveUnionValue<Shape, Key>, Key> = UnionDisc<
+		DeriveUnionValue<Shape, Key>,
 		Key
 	>,
 > extends BaseApplyClass<
-	DeriveUnionValue<Map, Key>,
-	DeriveUnionChange<Map, Key>,
+	DeriveUnionValue<Shape, Key>,
+	DeriveUnionChange<Shape, Key>,
 	null
 > {
 	declare readonly "~apply": {
-		readonly value: DeriveUnionValue<Map, Key>;
-		readonly change: DeriveUnionChange<Map, Key>;
+		readonly value: DeriveUnionValue<Shape, Key>;
+		readonly change: DeriveUnionChange<Shape, Key>;
 		readonly empty: null;
-		readonly replace: ReplaceOnly<DeriveUnionValue<Map, Key>>;
-		readonly internal: DeriveUnionShapedChange<Map, Key>;
+		readonly replace: ReplaceOnly<DeriveUnionValue<Shape, Key>>;
+		readonly internal: DeriveUnionShapedChange<Shape, Key>;
 	};
 	readonly $type = "union";
 
 	constructor(
-		readonly shape: Map,
+		readonly shape: Shape,
 		readonly getDiscrimant: D,
 		readonly keys: Key[] = Object.keys(shape) as never[],
 	) {
@@ -88,9 +88,9 @@ export class AUnion<
 	}
 
 	apply(
-		value: DeriveUnionValue<Map, Key>,
-		change: DeriveUnionChange<Map, Key>,
-	): DeriveUnionValue<Map, Key> {
+		value: DeriveUnionValue<Shape, Key>,
+		change: DeriveUnionChange<Shape, Key>,
+	): DeriveUnionValue<Shape, Key> {
 		if (change === null) {
 			return value;
 		}
@@ -108,8 +108,8 @@ export class AUnion<
 	}
 
 	override canApply(
-		value: DeriveUnionValue<Map, Key>,
-		change: DeriveUnionChange<Map, Key>,
+		value: DeriveUnionValue<Shape, Key>,
+		change: DeriveUnionChange<Shape, Key>,
 	): boolean {
 		if (change === null || isReplaceOnly(change)) {
 			return true;
@@ -124,13 +124,15 @@ export class AUnion<
 		return this.shape[disc].canApply(value, change.change);
 	}
 
-	fromReplace(value: DeriveUnionValue<Map, Key>): DeriveUnionChange<Map, Key> {
+	fromReplace(
+		value: DeriveUnionValue<Shape, Key>,
+	): DeriveUnionChange<Shape, Key> {
 		return makeReplaceOnly(value);
 	}
 
 	isReplace(
-		d: DeriveUnionChange<Map, Key>,
-	): ReplaceOnly<DeriveUnionValue<Map, Key>> | null {
+		d: DeriveUnionChange<Shape, Key>,
+	): ReplaceOnly<DeriveUnionValue<Shape, Key>> | null {
 		if (d === null) {
 			return null;
 		}
@@ -141,9 +143,9 @@ export class AUnion<
 	}
 
 	combine(
-		d1: DeriveUnionChange<Map, Key>,
-		d2: DeriveUnionChange<Map, Key>,
-	): DeriveUnionChange<Map, Key> {
+		d1: DeriveUnionChange<Shape, Key>,
+		d2: DeriveUnionChange<Shape, Key>,
+	): DeriveUnionChange<Shape, Key> {
 		if (d1 === null) {
 			return d2;
 		}
@@ -170,8 +172,8 @@ export class AUnion<
 	}
 
 	override canCombine(
-		d1: DeriveUnionChange<Map, Key>,
-		d2: DeriveUnionChange<Map, Key>,
+		d1: DeriveUnionChange<Shape, Key>,
+		d2: DeriveUnionChange<Shape, Key>,
 	): boolean {
 		if (d1 === null || d2 === null || isReplaceOnly(d2)) {
 			return true;
@@ -188,7 +190,7 @@ export class AUnion<
 		return this.shape[disc1].canCombine(d1.change, d2.change);
 	}
 
-	isEmpty(change: DeriveUnionChange<Map, Key>): boolean {
+	isEmpty(change: DeriveUnionChange<Shape, Key>): boolean {
 		if (change === null) {
 			return true;
 		}
@@ -202,8 +204,8 @@ export class AUnion<
 
 	fromChangeCase<K extends Key>(
 		type: K,
-		change: $D<Map[K]>,
-	): UnionChangeEntry<K, $D<Map[K]>> {
+		change: $D<Shape[K]>,
+	): UnionChangeEntry<K, $D<Shape[K]>> {
 		return {
 			type,
 			change,
@@ -212,8 +214,8 @@ export class AUnion<
 
 	fromReplaceCase<K extends Key>(
 		type: K,
-		replace: $T<Map[K]>,
-	): UnionChangeEntry<K, $D<Map[K]>> {
+		replace: $T<Shape[K]>,
+	): UnionChangeEntry<K, $D<Shape[K]>> {
 		return {
 			type,
 			change: this.shape[type].fromReplace(replace),
@@ -221,13 +223,13 @@ export class AUnion<
 	}
 
 	override trim(
-		change: DeriveUnionChange<Map, Key>,
-	): DeriveUnionChange<Map, Key> {
+		change: DeriveUnionChange<Shape, Key>,
+	): DeriveUnionChange<Shape, Key> {
 		if (change === null || isReplaceOnly(change)) {
 			return change;
 		}
 		const sub = this.shape[change.type];
-		const trimmed: $D<Map[Key]> = sub.trim(change.change);
+		const trimmed: $D<Shape[Key]> = sub.trim(change.change);
 		return sub.isEmpty(trimmed)
 			? null
 			: ({

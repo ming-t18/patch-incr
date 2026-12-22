@@ -150,11 +150,11 @@ declare module "@/product/tuple" {
 
 declare module "@/record" {
 	export interface ARecord<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
-		arbProductRecord: [AllHasArbApply<Map, Key>] extends [true]
-			? (depth: number) => Arb<DeriveRecordValue<Map, Key>>
+		arbProductRecord: [AllHasArbApply<Shape, Key>] extends [true]
+			? (depth: number) => Arb<DeriveRecordValue<Shape, Key>>
 			: NO_DERIVE;
 	}
 }
@@ -169,10 +169,10 @@ declare module "@/tuple/tuple" {
 
 declare module "@/union" {
 	export interface AUnion<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
-		getArbApply: [AllHasArbApply<Map, Key>] extends [true]
+		getArbApply: [AllHasArbApply<Shape, Key>] extends [true]
 			? () => ArbApply<this>
 			: NO_DERIVE;
 	}

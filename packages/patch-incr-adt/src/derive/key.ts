@@ -38,10 +38,10 @@ declare module "@/atomic" {
 
 declare module "@/record" {
 	export interface ARecord<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
 	> {
-		readonly "~deriveKey": ["ARecord", Map, Key];
+		readonly "~deriveKey": ["ARecord", Shape, Key];
 	}
 }
 
@@ -53,14 +53,14 @@ declare module "@/tuple/tuple" {
 
 declare module "@/union" {
 	export interface AUnion<
-		Map extends Record<Key, $A>,
-		Key extends keyof Map = keyof Map,
-		D extends UnionDisc<DeriveUnionValue<Map, Key>, Key> = UnionDisc<
-			DeriveUnionValue<Map, Key>,
+		Shape extends Record<Key, $A>,
+		Key extends keyof Shape = keyof Shape,
+		D extends UnionDisc<DeriveUnionValue<Shape, Key>, Key> = UnionDisc<
+			DeriveUnionValue<Shape, Key>,
 			Key
 		>,
 	> {
-		readonly "~deriveKey": ["AUnion", Map, Key, D];
+		readonly "~deriveKey": ["AUnion", Shape, Key, D];
 	}
 }
 

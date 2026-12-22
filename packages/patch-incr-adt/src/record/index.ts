@@ -3,26 +3,26 @@ import type { $A, $D, $T } from "@/types/algebra";
 import type { DeriveRecordChange, DeriveRecordValue } from "./types";
 
 export class ARecord<
-	Map extends Record<Key, $A>,
-	Key extends keyof Map = keyof Map,
-> extends BaseProductShaped<DeriveRecordValue<Map, Key>, Map, Key> {
+	Shape extends Record<Key, $A>,
+	Key extends keyof Shape = keyof Shape,
+> extends BaseProductShaped<DeriveRecordValue<Shape, Key>, Shape, Key> {
 	readonly $type = "record";
 
-	constructor(shape: Map, keys: Key[] = Object.keys(shape) as never[]) {
+	constructor(shape: Shape, keys: Key[] = Object.keys(shape) as never[]) {
 		super(shape, keys);
 	}
 
 	override fromRecord = (
-		input: DeriveRecordValue<Map, Key>,
-	): DeriveRecordValue<Map, Key> => input;
+		input: DeriveRecordValue<Shape, Key>,
+	): DeriveRecordValue<Shape, Key> => input;
 	override toRecord = (
-		input: DeriveRecordValue<Map, Key>,
-	): DeriveRecordValue<Map, Key> => input;
+		input: DeriveRecordValue<Shape, Key>,
+	): DeriveRecordValue<Shape, Key> => input;
 
 	override assign(
-		value: DeriveRecordValue<Map, Key>,
-		change: Readonly<Partial<{ [k in Key]: $T<Map[k]> }>>,
-	): DeriveRecordValue<Map, Key> {
+		value: DeriveRecordValue<Shape, Key>,
+		change: Readonly<Partial<{ [k in Key]: $T<Shape[k]> }>>,
+	): DeriveRecordValue<Shape, Key> {
 		const value1: typeof value = { ...value };
 		for (const key of Object.keys(change)) {
 			// @ts-expect-error Bypassing readonly
@@ -32,35 +32,35 @@ export class ARecord<
 	}
 
 	override get<K extends Key>(
-		value: DeriveRecordValue<Map, Key>,
+		value: DeriveRecordValue<Shape, Key>,
 		key: K,
-	): $T<Map[K]> {
+	): $T<Shape[K]> {
 		return value[key];
 	}
 
 	fromMap(
-		md: { readonly [k in Key]?: $D<Map[k]> | undefined },
-	): DeriveRecordChange<Map, Key> {
-		const m1: Partial<DeriveRecordChange<Map, Key>> = {};
+		md: { readonly [k in Key]?: $D<Shape[k]> | undefined },
+	): DeriveRecordChange<Shape, Key> {
+		const m1: Partial<DeriveRecordChange<Shape, Key>> = {};
 		for (const key of this.keys) {
 			if (Object.hasOwn(md, key)) {
 				// @ts-expect-error Indexing by key
 				m1[key] = md[key];
 			}
 		}
-		return m1 as DeriveRecordChange<Map, Key>;
+		return m1 as DeriveRecordChange<Shape, Key>;
 	}
 	fromMapReplace(
-		mr: { readonly [k in Key]?: $T<Map[k]> | undefined },
-	): DeriveRecordChange<Map, Key> {
-		const m1: Partial<DeriveRecordChange<Map, Key>> = {};
+		mr: { readonly [k in Key]?: $T<Shape[k]> | undefined },
+	): DeriveRecordChange<Shape, Key> {
+		const m1: Partial<DeriveRecordChange<Shape, Key>> = {};
 		for (const key of this.keys) {
 			if (Object.hasOwn(mr, key)) {
 				// @ts-expect-error Indexing by key
 				m1[key] = this.shape[key].fromReplace(mr[key]);
 			}
 		}
-		return m1 as DeriveRecordChange<Map, Key>;
+		return m1 as DeriveRecordChange<Shape, Key>;
 	}
 }
 export const record = <
