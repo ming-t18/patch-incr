@@ -6,10 +6,12 @@
 		"src/funcs/option.ts",
 		"src/path/reshape.ts",
 		"src/props/gen.ts",
-		"src/props/genArray.ts"
+		"src/props/genArray.ts",
+		"src/derive/zod/derive/*.ts"
 	],
 	"dependencies": {
-		"fast-check": "^4.10.2"
+		"fast-check": "^4.10.2",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.4"

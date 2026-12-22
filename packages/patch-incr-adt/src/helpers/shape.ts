@@ -1,5 +1,9 @@
 import type { AnyTuple, KeyOfTuple } from "@/tuple";
 
+/**
+ * Given a shape `{ [k in Key]: Shape[k] }`, returns a shape
+ * of `{ [k in Key]: Reshaped[k] }` using the mapping function.
+ * */
 export const mapShape = <
 	Shape,
 	Reshaped extends Record<Key, unknown>,
@@ -34,3 +38,10 @@ export const mapShapeTuple = <
 	}
 	return res;
 };
+
+export const singleKey = <const K extends string | symbol, V>(
+	k: K,
+	v: V,
+): Record<K, V> =>
+	// @ts-expect-error Won't type check
+	({ [k]: v });
