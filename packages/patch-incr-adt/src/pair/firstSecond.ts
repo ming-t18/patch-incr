@@ -1,7 +1,7 @@
 import * as B from "@/funcs/basic";
 import { makeIF1, makeIFA, makeIFR } from "@/funcs/helpers";
-import type { $A } from "@/types";
-import { type IF, type IF1, type IFA, IFKind, type IFR } from "@/types/func";
+import type { $A, CombineIFKind, IFK } from "@/types";
+import { type IF1, type IFA, IFKind, type IFR } from "@/types/func";
 
 import { type APair, pair } from "./pair";
 
@@ -111,29 +111,43 @@ export const firstSecondR2 =
 
 export const firstSecond =
 	<A extends $A, B extends $A>(input: APair<A, B>) =>
-	<A1 extends $A, B1 extends $A>(
-		f1: IF<A, A1>,
-		f2: IF<B, B1>,
-	): IF<APair<A, B>, APair<A1, B1>> => {
+	<
+		A1 extends $A,
+		B1 extends $A,
+		K1 extends IFKind = IFKind,
+		K2 extends IFKind = IFKind,
+	>(
+		f1: IFK<K1, A, A1>,
+		f2: IFK<K2, B, B1>,
+	): IFK<CombineIFKind<K1, K2>, APair<A, B>, APair<A1, B1>> => {
+		type Result = IFK<CombineIFKind<K1, K2>, APair<A, B>, APair<A1, B1>>;
 		if (f1.kind === IFKind.IFA && f2.kind === IFKind.IFA) {
-			return firstSecondA(input)(f1, f2);
+			return firstSecondA(input)(f1, f2) as Result;
 		}
 		if (f1.kind === IFKind.IFR) {
-			return f2.kind === IFKind.IFR
-				? firstSecondR2(input)(f1, f2)
-				: firstSecondRL(input)(f1, f2);
+			return (
+				f2.kind === IFKind.IFR
+					? firstSecondR2(input)(f1, f2)
+					: firstSecondRL(input)(f1, f2)
+			) as Result;
 		}
-		return f2.kind === IFKind.IFR
-			? firstSecondRR(input)(f1, f2)
-			: firstSecond1(input)(f1, f2);
+		return (
+			f2.kind === IFKind.IFR
+				? firstSecondRR(input)(f1, f2)
+				: firstSecond1(input)(f1, f2)
+		) as Result;
 	};
 
 export const first =
 	<A extends $A, B extends $A>(input: APair<A, B>) =>
-	<A1 extends $A>(f1: IF<A, A1>): IF<APair<A, B>, APair<A1, B>> =>
-		firstSecond(input)(f1, B.identity(input.shape[1]));
+	<A1 extends $A, K extends IFKind = IFKind>(
+		f1: IFK<K, A, A1>,
+	): IFK<CombineIFKind<K, IFKind.IFA>, APair<A, B>, APair<A1, B>> =>
+		firstSecond(input)<A1, B, K, IFKind.IFA>(f1, B.identity(input.shape[1]));
 
 export const second =
 	<A extends $A, B extends $A>(input: APair<A, B>) =>
-	<B1 extends $A>(f2: IF<B, B1>): IF<APair<A, B>, APair<A, B1>> =>
-		firstSecond(input)(B.identity(input.shape[0]), f2);
+	<B1 extends $A, K extends IFKind = IFKind>(
+		f2: IFK<K, B, B1>,
+	): IFK<CombineIFKind<IFKind.IFA, K>, APair<A, B>, APair<A, B1>> =>
+		firstSecond(input)<A, B1, IFKind.IFA, K>(B.identity(input.shape[0]), f2);
