@@ -16,6 +16,7 @@ export * from "./record/utils";
 export * from "./replaceOnly";
 export * from "./tuple";
 export type * from "./types";
+export { IFKind } from "./types";
 export type * from "./union";
 export { union } from "./union";
 export { taggedUnion } from "./union/tagged";

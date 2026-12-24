@@ -31,7 +31,25 @@ An instance of `Apply<T, DT>` holds this model.
 - Composition: `apply.compose(a, b)`
 - Replace: `apply.replace(x)`
 
-## Composability
+`apply` and `compose` are not defined on all values. For example, union types
+have their changes requiring a particular case, and array types require the
+input array to have a minimum length.
+
+The `canApply(x, dx)` determines if `dx` can be applied on `x`, while
+`canCombine(dx1, dx2)` determines if `dx1` and `dx2` can be combined.
+
+The `empty` is a value representing the empty change, and it is applicable for
+all values.
+
+The `fromReplace(x: T)` constructs a change performing a replacement into `x`,
+and it is applicable for all values.
+
+## Truncation
+
+Truncation is the removal of internal changes. Suppose we have `A : Apply<T, DT>`.
+The truncation `|A| : Apply<T, DRO<DT>>` is `A` with the change-type being atomic.
+
+## Composability of incremental types
 
 Incremental types are composable through the machinery of algebraic data types.
 
@@ -52,10 +70,18 @@ familar TypeScript constructs such as arrays, unions, records and tuples.
 
 The pair `APair<A, B>` is a special case of `Tuple`.
 
+### Truncated products
+
+A product type `|A| * B` with a particular member `A` being **truncated** means
+the change-type `|A| * B` contains no internal changes of `A`.
+
+The truncated product appears in the representation of function currying.
+
 ## Union types
 
 - Untagged union
 - Tagged union
+- [Existential type](./Existential Types.md)
 
 ## Mapping types
 
