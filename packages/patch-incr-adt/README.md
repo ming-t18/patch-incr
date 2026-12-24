@@ -141,6 +141,7 @@ There are 4 core traits of algebraic data types. Incremental computation must be
 - Recursive type
 
 In addition, collections must be supported since they are often used in programming.
+
 - Array
   - B-tree array
 - Mapping

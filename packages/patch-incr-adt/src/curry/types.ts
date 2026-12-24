@@ -1,20 +1,10 @@
-import { type AEither, either, getTypes, introLeft } from "either";
-import { constant, distrEither, FEither, identity, introRight } from "funcs";
-import { composeA } from "funcs/compose/general";
-import { Pair } from "modules";
-import { type APair, pair } from "pair";
-import type { $A, IF, IF1, IFA, IFR } from "types";
 import { type AAtomic, atomic } from "@/atomic";
-
-type _Test2 = `(${keyof $A})`;
-
-const _pair: APair<$A, $A> = pair(atomic<string>(), atomic<null>());
-
-const _test = <A extends $A, R extends $A>(fn: IFR<A, A, R>): IF<A, A> => {
-	return fn;
-};
-
-type _Test1 = Readonly<APair<$A, $A>>;
+import { type AEither, either, getTypes, introLeft } from "@/either";
+import { constant, distrEither, FEither, identity, introRight } from "@/funcs";
+import { composeA } from "@/funcs/compose/general";
+import { Pair } from "@/modules";
+import { type APair, pair } from "@/pair";
+import type { $A, IF, IF1, IFA, IFR } from "@/types";
 
 export type ACurryCtx<
 	A extends $A,

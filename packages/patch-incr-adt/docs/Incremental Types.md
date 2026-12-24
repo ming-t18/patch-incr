@@ -6,15 +6,15 @@ the runtime through a schema-like API design.
 An incremental type is represented as an instance of `Apply<T, DT>` where `T`
 is the type and `DT` is type of incremental changes, or the change-type.
 
-Like schema libraries, `$T` and `$D` can be used to infer the corresponding 
+Like schema libraries, `$T` and `$D` can be used to infer the corresponding
 `T` and `DT` given a schema.
 
 ```typescript
 const a = pair(atomic<number>(), atomic<string>());
-const value: $T<typeof a> = [2, 'string'];
+const value: $T<typeof a> = [2, "string"];
 const dValue: $D<typeof a> = [
-  /* value[0] = 5 */ makeReplaceOnly(5), 
-  /* no change on value[1] */ null
+	/* value[0] = 5 */ makeReplaceOnly(5),
+	/* no change on value[1] */ null,
 ];
 ```
 
@@ -47,16 +47,16 @@ familar TypeScript constructs such as arrays, unions, records and tuples.
 
 ## Product types
 
- - Record
- - Tuple
+- Record
+- Tuple
 
 The pair `APair<A, B>` is a special case of `Tuple`.
-  
+
 ## Union types
-  
- - Untagged union
- - Tagged union
-  
+
+- Untagged union
+- Tagged union
+
 ## Mapping types
 
 A mapping type is like a product type, except all members have the same type.
